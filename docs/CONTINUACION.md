@@ -48,3 +48,13 @@ una sola prueba optimizada para WebGL desde un referente aprobado. Confirmar
 primero instalación, cuenta y créditos; la silueta funcional no es arte final.
 
 Reglas: node --test tools/night_rules.test.cjs.
+
+## Vista con escenas dentro del motor
+Si Flow todavía no tiene un MP4 aprobado, el Acto II–IV usa la misma escena
+3D, modelos y cámara dirigida que el juego. Son cortos sin voces nuevas,
+con subtítulos, ambiente y efectos sincronizados. No son material de Flow.
+El sepulturero usa la malla de prueba de Tripo, vestida y animada localmente.
+El modelo original de Mariángula y las escenas originales se conservan.
+
+Para el preview en Render: python tools/serve_web.py. El servidor solo
+publica web/ y soporta peticiones por rango para las cinemáticas en Safari.

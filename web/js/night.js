@@ -10,7 +10,28 @@
   const payoff={label:'Acto IV · La santa sepultura',title:'La noche no ha terminado',text:'La linterna se apaga. Los pasos se detienen frente a la cama. Algo toma el borde de la cobija.',button:'Ver el final'};
   let renderer,camera,scene,world,avatarSource,avatar,mixer,clips=[],activeClip=null, guard,lamp,lampTarget,moon,visitor,
       state,shot,spots=[],ambience,fx,lastBeat=-1, keys=new Set(), stepAt=0, msgTimer,raf,last=0,audioCtx,muted=false;
-  let manifest={};
+  let manifest={}, cine=null, guardGLB=null, guardMixer=null, guardWalk=null;
+  // The same scene graph, costumes and locations are used in gameplay and in these cuts.
+  const cut={
+    act2:{act:2,shots:[
+      {d:1.7,from:[-1.7,1.22,11.3],to:[-1.1,1.06,9.65],look:[-1.3,.85,9.1],sound:[220,.32]},
+      {d:2.4,from:[3.55,1.16,5.3],to:[2.3,1.3,4.1],look:[.5,1.35,2.2],sound:[73,.65]},
+      {d:2.1,from:[.68,1.77,11.45],to:[.39,1.63,10.16],look:[0,1.36,7],line:'Mariángula · Don Manuel… lo enterraron esta tarde.'}]},
+    act3:{act:3,shots:[
+      {d:1.45,from:[4.6,1.55,-3.85],to:[4.2,1.39,-4.25],look:[3.7,1.33,-5.4],sound:[112,.29]},
+      {d:2.1,from:[-4.85,1.33,-1.45],to:[-4.55,1.31,-2.35],look:[-3.2,1.63,-5.1],line:'Doña Carmen · ¿Mariángula? ¿Ya volviste?',sound:[144,.28]},
+      {d:2.2,from:[.85,1.65,9.25],to:[.75,1.55,8.4],look:[0,1.45,6.7],line:'Mariángula · Sí, mamá… no bajes.'}]},
+    act4:{act:4,shots:[
+      {d:1.5,from:[.55,1.2,-3.1],to:[.29,1.13,-3.55],look:[0,.97,-4.8],sound:[51,.52]},
+      {d:2.1,from:[-1.35,.62,2.1],to:[-1.45,.72,3.0],look:[.5,.8,6.6],sound:[63,.41]},
+      {d:2,from:[1.4,1.56,6.1],to:[.85,1.54,5.6],look:[0,1.29,4.05],line:'Mariángula · Esa no es mi mamá.'}]},
+    encuentro:{act:4,shots:[
+      {d:1.7,from:[-3.0,.24,-3.9],to:[-2.43,.25,-3.67],look:[.3,.7,3.1],sound:[52,.64]},
+      {d:3.15,from:[-.85,1.22,-3.2],to:[-1.85,1.35,-3.7],look:[-3.45,.84,-5.1],line:'Don Manuel · Mariángula… devuélveme lo que sacaste de mi santa sepultura.'}]},
+    fin:{act:4,shots:[
+      {d:2.4,from:[-.6,1.6,-2.5],to:[-1.75,1.48,-3.55],look:[-3.35,.94,-5.0],line:'Al amanecer, Doña Carmen encontró la cama vacía.'},
+      {d:2.05,from:[-2.3,1.5,-4.2],to:[-2.83,1.34,-4.72],look:[-3.30,.92,-5.15],line:'Solo quedaba tierra de San Diego.'}]}
+  };
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile=matchMedia('(pointer: coarse)').matches;
   function save(act){try{localStorage.setItem('mariangula.night.checkpoint',String(act));}catch{}}
@@ -47,7 +68,7 @@
   function cinematic(id,data,next){
     dialog(data,()=>{
       const file=manifest[id];
-      if(!validMedia(file)){next();return;}
+      if(!validMedia(file)){playCut(id,next);return;}
       const box=document.createElement('div'), v=document.createElement('video'), skip=document.createElement('button'), play=document.createElement('button');
       box.className='film';box.setAttribute('role','dialog');box.setAttribute('aria-label',data.title);
       v.playsInline=true;v.preload='auto';v.src=file;v.muted=muted;skip.textContent='Saltar escena';play.textContent='Reproducir';play.className='play';play.hidden=true;
@@ -97,9 +118,41 @@
     const plate=new T.Mesh(new T.PlaneGeometry(2.38,.54),new T.MeshBasicMaterial({map:tx,color:0xd1baa1}));
     plate.position.set(x,y,z+.068);world.add(plate);
   }
+  function playCut(id,next){
+    const def=cut[id];if(!def||!renderer){next();return;}
+    state=R.init(def.act);state.phase='scene';setLevel(def.act);
+    $('overlay').hidden=true;$('hud').hidden=true;$('touch').hidden=true;$('night-cinema').hidden=false;
+    roomSound(def.act);cine={id,def,next,index:0,t:0,entered:false};
+    $('cine-next').onclick=finishCut;$('cine-next').focus({preventScroll:true});
+  }
+  function finishCut(){
+    if(!cine)return;const done=cine.next;cine=null;
+    stopAmbient();$('night-cinema').hidden=true;$('cine-line').textContent='';done();
+  }
+  function tickCut(dt){
+    const c=cine;if(!c)return false;const a=c.def.shots[c.index];
+    if(!c.entered){c.entered=true;$('cine-line').textContent=a.line||'';
+      if(a.sound)playTone(...a.sound,{volume:.19,type:'triangle'});
+      if(c.id==='fin'){moon.intensity=1.08;if(avatar)avatar.visible=false;}
+      if(c.id==='encuentro'&&visitor){visitor.visible=true;visitor.position.set(.55,0,2.6);}
+      if(c.id==='encuentro'&&avatar)avatar.visible=false;
+    }
+    if(guard&&lamp){
+      const g=R.guardAt(3+c.index+c.t);guard.position.set(g.x,0,g.z);guard.rotation.y=Math.atan2(g.dx,g.dz);
+      lamp.position.set(g.x,1.16,g.z);lampTarget.position.set(g.x+g.dx*3,.05,g.z+g.dz*3);
+      fx.position.set(g.x+g.dx*3.2,.041,g.z+g.dz*3.2);
+      if(guardMixer)guardMixer.update(dt);
+    }
+    if(mixer)mixer.update(dt);
+    c.t+=dt;const p=reduce?0:Math.min(1,c.t/a.d),e=p*p*(3-2*p);
+    camera.position.fromArray(a.from).lerp(new T.Vector3(...a.to),e);camera.lookAt(...a.look);
+    renderer.render(scene,camera);
+    if(c.t>=a.d){if(c.index+1===c.def.shots.length)finishCut();else{c.index++;c.t=0;c.entered=false;}}
+    return true;
+  }
   function setLevel(act) {
     if(world){scene.remove(world);world.traverse(o=>{if(o.userData.hero)return;if(o.isMesh&&!underHero(o)){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
-    world=new T.Group();scene.add(world);spots=[];guard=null;visitor=null;lamp=null;lampTarget=null;fx=null;lastBeat=-1;
+    world=new T.Group();scene.add(world);if(guardMixer)guardMixer.stopAllAction();guardMixer=null;guardWalk=null;spots=[];guard=null;visitor=null;lamp=null;lampTarget=null;fx=null;lastBeat=-1;
     const m=R.maps[act], stone=mkMat(0x626669,{map:paint('#b1a89e','stone')}), wood=mkMat(0x705346,{map:paint('#a37d5c','wood')});
     const adobe=mkMat(0x88745a,{map:paint('#c1a680','plain')});const ash=mkMat(0x252c2e), gold=mkMat(0x745744), cloth=mkMat(0x653f36);
     scene.background.set(act===2?0x101c24:0x070c10);scene.fog=new T.FogExp2(act===2?0x14232a:0x090e12,act===2?.060:.038);
@@ -124,8 +177,19 @@
       }
       const c1=candle(-1.62,1.2,9.15);c1.intensity=.82;
       const c2=candle(1.62,1.2,9.15);c2.intensity=.95;
-      guard=box(.48,1.55,.38,0,.78,0,mkMat(0x182027));const head=new T.Mesh(new T.SphereGeometry(.22,10,8),mkMat(0x342d27));head.position.y=.94;guard.add(head);
-      const hat=new T.Mesh(new T.CylinderGeometry(.29,.36,.10,12),ash);hat.position.y=1.08;guard.add(hat);
+      if(guardGLB){
+        guard=new T.Group();
+        // A freshly loaded rig is used in each level instance; the original hero is not touched.
+        const drawn=guardGLB.scene;drawn.userData.hero=true;drawn.scale.setScalar(1.70);guard.add(drawn);world.add(guard);
+        guardMixer=new T.AnimationMixer(drawn);
+        guardWalk=guardGLB.animations.find(anim=>/patrolwalk/i.test(anim.name))||guardGLB.animations[0];
+        if(guardWalk)guardMixer.clipAction(guardWalk).play();
+      }else{
+        guard=new T.Group();world.add(guard);
+        const body=new T.Mesh(new T.CylinderGeometry(.23,.30,1.26,9),mkMat(0x182027));body.position.y=.67;guard.add(body);
+        const head=new T.Mesh(new T.SphereGeometry(.195,10,8),mkMat(0x392b23));head.position.y=1.48;guard.add(head);
+        const hat=new T.Mesh(new T.CylinderGeometry(.25,.29,.10,12),ash);hat.position.y=1.61;guard.add(hat);
+      }
       lamp=new T.SpotLight(0xffca7e,3,10,.28,.45,1.1);lampTarget=new T.Object3D();lamp.target=lampTarget;world.add(lamp,lampTarget);
       const circle=new T.Mesh(new T.CircleGeometry(.65,26),new T.MeshBasicMaterial({color:0xf3be78,transparent:true,opacity:.17,depthWrite:false}));circle.rotation.x=-Math.PI/2;world.add(circle);fx=circle;
       candle(5.9,0,-7.85);
@@ -184,7 +248,9 @@
     renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:mobile?'low-power':'high-performance'});renderer.outputEncoding=T.sRGBEncoding;
     renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.15:1.6));$('stage').append(renderer.domElement);
     scene.add(new T.HemisphereLight(0x839cae,0x604c40,.52));moon=new T.DirectionalLight(0xa6c6d9,1.0);moon.position.set(-9,15,-11);scene.add(moon);resize();
-    return new Promise((ok,bad)=>new T.GLTFLoader().load('assets/models/mariangula_player_opt.glb',g=>{avatarSource=g.scene;clips=g.animations;ok();},undefined,bad));
+    const loader=new T.GLTFLoader();
+    return Promise.all([new Promise((ok,bad)=>loader.load('assets/models/mariangula_player_opt.glb',g=>{avatarSource=g.scene;clips=g.animations;ok();},undefined,bad)),
+      new Promise(ok=>loader.load('assets/models/sepulturero-patrulla.glb',g=>{guardGLB=g;ok();},undefined,()=>ok()))]);
   }
   function hud(){
     const s=state;
@@ -251,6 +317,7 @@
   function animate(t) {
     raf=requestAnimationFrame(animate);
     const dt=last?Math.min(.045,(t-last)/1000):0;last=t;
+    if(cine&&tickCut(dt))return;
     if(!state||!renderer||$('overlay').hidden===false)return;
     const s=state, going=state.phase==='mission';
     const x=Number(keys.has('d'))-Number(keys.has('a')), z=Number(keys.has('s'))-Number(keys.has('w'));
@@ -263,7 +330,7 @@
     }
     if(going)react(R.update(s,dt,keys.has('hold')));
     if(avatar){avatar.position.set(s.pos.x,0,s.pos.z);avatar.visible=!s.hidden;anim(moving?'walk':'idle');if(mixer)mixer.update(dt);}
-    if(guard&&lamp){const g=R.guardAt(s.t);
+    if(guard&&lamp){const g=R.guardAt(s.t);if(guardMixer)guardMixer.update(dt);
       guard.position.x=g.x;guard.position.z=g.z;guard.rotation.y=Math.atan2(g.dx,g.dz);
       lamp.position.set(g.x,1.16,g.z);lampTarget.position.set(g.x+g.dx*4,.05,g.z+g.dz*4);
       fx.position.set(g.x+g.dx*3.2,.041,g.z+g.dz*3.2);

@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1012">
 <title>Mariángula: La Pesadilla · La noche</title>
-<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/night.css">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/night.css?v=2">
 </head>
 <body>
 <div id="stage" aria-hidden="true"></div>
 <header id="hud" hidden><div><p id="chapter"></p><h1 id="objective"></h1><p id="hint"></p></div><button id="mute" aria-pressed="false" aria-label="Silenciar audio">Audio</button></header>
 <div id="danger" hidden></div><div id="feedback" role="status"></div>
 <div id="touch" hidden><div class="dpad" aria-label="Mover a Mariángula"><button data-key="w" aria-label="Arriba">↑</button><button data-key="a" aria-label="Izquierda">←</button><button data-key="s" aria-label="Abajo">↓</button><button data-key="d" aria-label="Derecha">→</button></div><div class="actions"><button id="light">Luz</button><button id="action">Acción</button></div></div>
+<section id="night-cinema" hidden aria-label="Cinemática 3D"><div class="cine-top"></div><div class="cine-bottom"><p id="cine-line" aria-live="polite"></p><button id="cine-next">Saltar escena</button></div></section>
 <main id="overlay"><section class="card" aria-labelledby="sceneTitle">
 <p id="sceneMark">MARIÁNGULA · LA PESADILLA</p><h2 id="sceneTitle">La noche</h2><p id="sceneText">Ponte los audífonos. A partir de aquí, el silencio también te avisa.</p>
 <button id="continue">Entrar</button><a id="back" href="index.html">Volver al Acto I</a>
 </section></main>
-<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="js/night-rules.js"></script><script src="js/night.js"></script>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="js/night-rules.js"></script><script src="js/night.js?v=2"></script>
 </body></html>
