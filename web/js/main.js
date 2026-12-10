@@ -1349,16 +1349,7 @@
       audio.stopMusic();
     }
     saveProgress();
-    UI.fadeToBlack(1300, function () {
-      window.setTimeout(async function () {
-        const next = await findNextCinematic();
-        if (next) {
-          playNextChapter(next);
-        } else {
-          showActEnd();
-        }
-      }, 350);
-    });
+    UI.fadeToBlack(1100, showActEnd);
   }
 
   function showActEnd() {
@@ -1379,39 +1370,8 @@
     UI.fadeFromBlack(1000);
   }
 
-  async function handleContinueNext() {
-    const next = await findNextCinematic();
-    if (next) {
-      playNextChapter(next);
-      return;
-    }
-    UI.toast('La cinemática del Acto II se desbloqueará cuando esté en el proyecto.', 'info');
-    window.setTimeout(showComingSoon, 700);
-  }
-
-  function showComingSoon() {
-    setSceneActive(false);
-    UI.showChapterEnd({
-      kicker: 'PRÓXIMAMENTE',
-      title: 'Acto II · La profanación de San Diego',
-      quote: 'Mariangula corre hacia el cementerio con las manos vacías. La noche está abierta.',
-      buttonLabel: 'Volver a jugar el Acto I',
-      onContinue: function () { window.location.reload(); },
-      onRestart: null
-    });
-    UI.fadeFromBlack(600);
-  }
-
-  function playNextChapter(src) {
-    setSceneActive(false);
-    // La pantalla de cine debe quedar por encima del fundido a negro del cierre.
-    UI.fadeFromBlack(500);
-    UI.showCinematic({
-      src: src,
-      title: 'Acto II · La profanación de San Diego',
-      skippable: true,
-      onEnd: showComingSoon
-    });
+  function handleContinueNext() {
+    UI.fadeToBlack(650, () => { window.location.href = 'noche.html'; });
   }
 
   async function loadCinematicManifest() {
@@ -1428,10 +1388,6 @@
     } catch (error) {
       // Si falta el manifiesto, el juego sigue sin cinemáticas.
     }
-  }
-
-  async function findNextCinematic() {
-    return cinematicManifest.acto2 || null;
   }
 
   function saveProgress() {
@@ -1626,7 +1582,7 @@
     get renderer() { return renderer; },
     get scene() { return scene; },
     get camera() { return camera; },
-    playNextChapter: playNextChapter
+    continueToActTwo: handleContinueNext
   };
 
   boot();

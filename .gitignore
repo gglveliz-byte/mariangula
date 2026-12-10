@@ -8,3 +8,7 @@ __pycache__/
 *.pyc
 web/test_*.png
 web/perf_*.png
+# Tomas y cachés locales; solo se publican los MP4 revisados.
+/media/night/flow/
+/media/night/voices/
+/media/night/fx/
