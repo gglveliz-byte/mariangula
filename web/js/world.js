@@ -2509,20 +2509,44 @@
     const kidsGroup = new T.Group();
     kidsGroup.position.set(-7.1, 0, 5.2);
     scene.add(kidsGroup);
-    const kidVariants = [0, 1, 2];
-    const kidPositions = [[0, 0, 0.8, 2.4], [1.2, 0, -0.2, -0.7], [-1.0, 0, -0.4, 1.1]];
-    for (let i = 0; i < 3; i++) {
-      let kid = null;
-      if (P && P.createKid) {
-        try { kid = P.createKid({ variant: kidVariants[i], pose: 'play' }); } catch (e) { kid = null; }
-      }
-      if (!kid) kid = fallbackKid(kidVariants[i]);
-      const kp = kidPositions[i];
-      kid.position.set(kp[0], 0, kp[2]);
-      kid.rotation.y = kp[3];
-      kidsGroup.add(kid);
-      world.kids.push(kid);
-    }
+    const cast = window.PlazaCast;
+    const boy = cast.actor('boy');
+    const girl = cast.actor('girl');
+    const rosa = cast.actor('rosa');
+    boy.position.set(-.82, 0, -.38);
+    girl.position.set(.75, 0, -.42);
+    boy.rotation.y=.36;
+    girl.rotation.y=-.35;
+    kidsGroup.add(boy, girl);
+    world.kids.push(boy, girl);
+    rosa.position.set(7.9, 0, 2.79);
+    rosa.rotation.y=-.27;
+    scene.add(rosa);
+    world.cast = { 'Niño': boy, 'Niña': girl, 'Doña Rosa': rosa };
+    world.actorPoint = function (name, height) {
+      return world.cast[name].getWorldPosition(new T.Vector3()).setY(height);
+    };
+    world.castDirection = function (name, x, z) {
+      const actor=world.cast[name], at=world.actorPoint(name,0);
+      actor.rotation.y=Math.atan2(x-at.x,z-at.z);
+    };
+    world.cineSpeaker = '';
+    world.rosaOffering = false;
+    const parcel = new T.Mesh(
+      new T.DodecahedronGeometry(.122, 0),
+      new T.MeshStandardMaterial({color:0xc9a578, roughness:.94})
+    );
+    parcel.scale.set(1.18,.84,.81);
+    parcel.visible=false;
+    parcel.userData.noMerge=true;
+    scene.add(parcel);
+    world.candyParcel = function (u) {
+      parcel.visible=u>=0 && u<1;
+      if (!parcel.visible) return;
+      parcel.position.set(7.53-1.13*u,.998+.27*Math.sin(Math.PI*u),3.60+1.52*u);
+      parcel.rotation.set(.12,u*.72,-u*.29);
+    };
+    world.kidsGone = false;
     const topColors = [0xc65b41, 0xd5a13e, 0x7b8f57];
     for (let i = 0; i < 3; i++) {
       let top = null;
@@ -2704,8 +2728,37 @@
     const farCrossH = new T.Mesh(new T.BoxGeometry(1.2, 0.18, 0.18), cMat);
     farCrossH.position.set(0, 4.7, 0);
     cemeteryGroup.add(farCrossV, farCrossH);
-    cemeteryGroup.position.set(-0.4, -0.2, -56);
+    // Dos hojas de hierro: el encuadre de llegada usa la misma entrada que el juego.
+    const steel = new T.MeshStandardMaterial({ color: 0x252a2e, roughness: .72, metalness: .34 });
+    const bars = new T.BoxGeometry(.055, 2.85, .058);
+    const rails = new T.BoxGeometry(1.79, .079, .085);
+    const gates = [-1,1].map((side) => {
+      const hinge = new T.Group();
+      hinge.position.x = side*1.79;
+      for (let i=0;i<8;i++) {
+        const bar = new T.Mesh(bars, steel);
+        bar.position.set(-side*(.095+i*.231),1.41,0);
+        hinge.add(bar);
+      }
+      for (const y of [.51,1.49,2.58]) {
+        const rail = new T.Mesh(rails, steel);
+        rail.position.set(-side*.88,y,0);
+        hinge.add(rail);
+      }
+      cemeteryGroup.add(hinge);
+      return hinge;
+    });
+    const gateLight = new T.PointLight(0xffa259, 1.8, 6.3);
+    gateLight.position.set(-2.08,2.36,.72);
+    cemeteryGroup.add(gateLight);
+    world.cemeteryGate = function (openness) {
+      gates[0].rotation.y=openness*1.17;
+      gates[1].rotation.y=-openness*.74;
+    };
+    cemeteryGroup.position.set(-0.4, -0.05, -46);
     cemeteryGroup.rotation.y = 0.05;
+    cemeteryGroup.userData.noMerge = true;
+    cemeteryGroup.traverse((o) => { o.userData.noMerge = true; });
     scene.add(cemeteryGroup);
     for (const x of [-7, -5.1, 4.8, 7.2]) {
       addTree('pino', x, -53 - Math.random() * 4, 0.9 + Math.random() * 0.25, 120 + x);
@@ -2851,12 +2904,11 @@
           }
         }
       }
-      if (world.kidsPlaying) {
-        for (let i = 0; i < world.kids.length; i++) {
-          const k = world.kids[i];
-          if (k) k.position.y = Math.abs(Math.sin(elapsed * 5 + i * 1.7)) * 0.035;
-        }
-      }
+      kidsGroup.visible = !world.kidsGone;
+      boy.userData.acting(elapsed, world.cineSpeaker==='Niño', world.kidsPlaying?'play':'idle', .14);
+      girl.userData.acting(elapsed+.6, world.cineSpeaker==='Niña', world.kidsPlaying?'play':'idle', -.2);
+      rosa.userData.acting(elapsed+.3, world.cineSpeaker==='Doña Rosa', world.rosaOffering?'offer':'idle', -.18);
+
     };
 
     world.setMood = function (value, instant) {
