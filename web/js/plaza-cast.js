@@ -31,14 +31,14 @@
     const blouse=rose?0x5e2850:girl?0xb76938:0x2d625d;
     const bottom=rose?0x433253:girl?0x456071:0x444440;
     const head=pivot(pose,0,1.12,0);
-    ell(head,skin,0,.16,.016,.142,.179,.122);
-    ell(head,hair,0,.224,-.013,.152,.131,.131);
-    ell(head,skin,0,.125,.126,.093,.104,.037);
+    ell(head,skin,0,.160,.021,.142,.169,.121);
+    ell(head,hair,0,.235,-.023,.153,.116,.134);
+    ell(head,skin,0,.089,.055,.104,.091,.085);
     for (const side of [-1,1]) {
       ell(head,skin,side*.132,.152,.005,.029,.043,.024);
-      ell(head,0xf1dfc9,side*.052,.171,.126,.030,.016,.017);
-      ell(head,0x402e27,side*.051,.171,.140,.014,.013,.008);
-      const brow=ell(head,hair,side*.051,.200,.125,.032,.008,.012);
+      ell(head,0xf1dfc9,side*.055,.171,.135,.025,.014,.012);
+      ell(head,0x402e27,side*.053,.171,.146,.012,.012,.005);
+      const brow=ell(head,hair,side*.057,.196,.133,.029,.006,.007);
       brow.rotation.z=side*.13;
       if (girl) {
         for(let i=0;i<5;i++) ell(head,hair,side*(.122+i*.007),.16-i*.053,-.035-i*.007,.034-i*.002,.042,.035-i*.002);
@@ -46,8 +46,8 @@
       }
       if (rose) ell(head,0xd7a04f,side*.148,.118,.018,.016,.024,.013);
     }
-    ell(head,skin,0,.135,.157,.028,.033,.024);
-    const mouth = ell(head,0x673832,0,.083,.145,.036,.008,.009);
+    ell(head,skin,0,.143,.142,.019,.031,.017);
+    const mouth = ell(head,0x673832,0,.086,.139,.033,.007,.005);
     if (rose) {
       ell(head,hair,0,.217,-.117,.091,.08,.062);
       const hat=make(head,new T.CylinderGeometry(.204,.220,.021,32),0x92714c,0,.276,0);
@@ -59,7 +59,14 @@
       ell(head,hair,.04,.256,.08,.076,.046,.074);
     }
     ell(pose,skin,0,1.102,0,.065,.103,.064);
-    ell(pose,blouse,0,.910,0,.235,.251,.125);
+    ell(pose,blouse,0,.910,0,.224,.228,.125);
+    const collar = rose ? 0x9c7a87 : girl ? 0xe1bb82 : 0xa5b3a1;
+    for (const side of [-1,1]) {
+      const lapel=ell(pose,collar,side*.061,1.018,.106,.066,.021,.018);
+      lapel.rotation.z=side*.41;
+    }
+    for (const y of [.972,.912,.852]) ell(pose,0xc29b6e,0,y,.127,.012,.012,.008);
+
     cloth(pose,blouse,.781,.157,.175,.29);
     if (rose||girl) {
       cloth(pose,bottom,rose?.50:.54,.135,rose?.295:.213,rose?.57:.44);

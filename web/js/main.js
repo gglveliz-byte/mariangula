@@ -1118,7 +1118,7 @@
     captionEl.classList.remove('is-on');
     barsEl.classList.add('is-on');
     skipBtn.classList.add('is-on');
-    if (cineFill) cineFill.intensity = 0.82;
+    if (cineFill) cineFill.intensity = 0.29;
     skipBtn.textContent = 'Saltar escena';
     if (def.duration) {
       const first = def.shots && def.shots[0];
