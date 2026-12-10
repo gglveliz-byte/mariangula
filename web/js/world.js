@@ -2748,6 +2748,37 @@
       cemeteryGroup.add(hinge);
       return hinge;
     });
+    // Al abrirse la reja se revela el campo santo, no el terreno vacío.
+    const court = new T.Group();
+    const plinth = new T.BoxGeometry(.96,.19,1.62);
+    const longCross = new T.BoxGeometry(.12,1.14,.14);
+    const shortCross = new T.BoxGeometry(.57,.12,.14);
+    const stoneWall = new T.BoxGeometry(1.13,.39,.47);
+    function cemeteryStone(geo,x,y,z) {
+      const item = new T.Mesh(geo,cMat);
+      item.position.set(x,y,z);
+      court.add(item);
+    }
+    for (const [x,z] of [[-2.72,-3.8],[2.35,-5.1],[-2.14,-7.65],[2.82,-8.8]]) {
+      cemeteryStone(plinth,x,.13,z);
+      cemeteryStone(longCross,x,.65,z-.68);
+      cemeteryStone(shortCross,x,.94,z-.68);
+    }
+    for (const side of [-1,1]) {
+      for(let i=0;i<6;i++) {
+        const block = new T.Mesh(stoneWall,cMat);
+        block.rotation.y=Math.PI/2;
+        block.position.set(side*4.5,.29,-3.1-i*1.03);
+        court.add(block);
+      }
+    }
+    const wick = new T.Mesh(new T.SphereGeometry(.034,8,6),
+      new T.MeshBasicMaterial({color:0xffcc87}));
+    wick.position.set(1.95,.285,-4.78);
+    const graveLight = new T.PointLight(0xffa558,.48,2.3);
+    graveLight.position.copy(wick.position);
+    court.add(wick,graveLight);
+    cemeteryGroup.add(court);
     const gateLight = new T.PointLight(0xffa259, 1.8, 6.3);
     gateLight.position.set(-2.08,2.36,.72);
     cemeteryGroup.add(gateLight);
