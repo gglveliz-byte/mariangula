@@ -261,9 +261,9 @@
     $('hint').textContent=s.act===2?'Evita la linterna. '+(mobile?'Toca Acción al llegar.':'E para interactuar.'):
       s.act===3?(mobile?'Acércate y toca Acción.':'Acércate y pulsa E.'):
       !s.hidden?(mobile?'Acción para esconderte · Luz para apagar.':'E para esconderte · F para apagar la luz.'):
-      (mobile?'Cuando los pasos se acerquen, mantén Acción.':'Cuando los pasos se acerquen, mantén Espacio.');
+      (mobile?'Cuando salga la señal, mantén «Aguantar aire».':'Cuando salga la señal, mantén Espacio.');
     $('light').hidden=s.act!==4;$('light').textContent=s.light?'Apagar luz':'Encender luz';
-    $('action').textContent=s.act===4&&s.hidden?'Respirar quieta':'Acción';
+    $('action').textContent=s.act===4&&s.hidden?'Aguantar aire':'Acción';
   }
   function start(act) {
     state=R.init(act);save(act);setLevel(act);keys.clear();shot=0;stepAt=0;
@@ -299,7 +299,7 @@
     document.addEventListener('visibilitychange',()=>{keys.clear();last=0;});
     const lookup={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',' ':'hold'};
     window.addEventListener('keydown',e=>{
-      if($('overlay').hidden===false||!state||state.phase!=='mission'||e.target?.tagName==='BUTTON'&&e.key===' ')return;
+      if($('overlay').hidden===false||!state||state.phase!=='mission'||(e.key===' '&&!R.acceptsSpace(state,e.target?.tagName==='BUTTON')))return;
       const k=lookup[e.key.toLowerCase()]||e.key.toLowerCase();
       if(['w','a','s','d','e','f','hold'].includes(k))e.preventDefault();
       if(k==='e'&&!e.repeat)interaction();if(k==='f'&&!e.repeat)light();keys.add(k);
@@ -343,7 +343,7 @@
       if(visitor){visitor.visible=s.t>=9;visitor.position.z=Math.max(-2.3,7.6-(s.t-9)*1.65);
         if(!reduce)visitor.position.y=Math.max(0,Math.sin(s.t*7))*.075;}
       const beats=[1.5,4.1,6.8,8.85,9.9,11.1,12.45,13.8];let i=beats.length-1;while(i>=0&&s.t<beats[i])i--;
-      if(i>lastBeat){lastBeat=i;playTone(i>2?56:74,.31,{volume:.13+i*.021,type:'triangle',pan:-.22});if(i===3)announce(s.hidden?'Ahora. Aguanta la respiración.':'Ya está aquí. Escóndete.');}
+      if(i>lastBeat){lastBeat=i;playTone(i>2?56:74,.31,{volume:.13+i*.021,type:'triangle',pan:-.22});if(i===3)announce(s.hidden?(mobile?'Ahora: mantén «Aguantar aire».':'Ahora: mantén Espacio.'):'Ya está aquí. Escóndete.');}
       $('danger').hidden=reduce||s.t<9||s.t>=15;
     }
     if(!reduce)for(let i=0;i<spots.length;i++)if(spots[i].geometry.type==='RingGeometry')spots[i].material.opacity=.60+.22*Math.sin(s.t*1.85+i);

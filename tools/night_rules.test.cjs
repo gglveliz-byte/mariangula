@@ -24,3 +24,19 @@ test('Acto IV: luz encendida o soltar temprano fracasa; con sigilo completa',()=
  }
  assert.equal(run('light'),'heard');assert.equal(run('release'),'heard');assert.equal(run('hidden'),'done');
 });
+
+test('Acto III: el trayecto frente a la paila no queda pinzado por el mueble',()=>{
+ const s=rules.init(3);s.pos={x:3.78,z:-5.4};
+ assert.equal(rules.trigger(s),'pot');
+ for(let i=0;i<100;i++)rules.move(s,0,.033);
+ assert(s.pos.z>-2.17);
+});
+test('Acto IV: Espacio funciona al esconderse incluso con un botón enfocado',()=>{
+ const s=rules.init(4);
+ assert.equal(rules.acceptsSpace(s,true),false);
+ s.pos={...rules.maps[4].hiding[0]};
+ assert.equal(rules.trigger(s),'hide');
+ assert.equal(rules.acceptsSpace(s,true),true);
+ s.phase='scene';
+ assert.equal(rules.acceptsSpace(s,true),false);
+});

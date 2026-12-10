@@ -5,7 +5,7 @@
     2:{start:{x:0,z:9}, bounds:{x:8,z:10}, grave:{x:5,z:-7}, exit:{x:0,z:9},
        walls:[{x:-4,z:2,w:3,h:.65},{x:3,z:2,w:4,h:.65},{x:-1,z:-2,w:4,h:.7},{x:-4.7,z:-5,w:2,h:1.45},{x:4.6,z:-4,w:2.55,h:.75}]},
     3:{start:{x:0,z:7.5}, bounds:{x:6,z:8.5}, pot:{x:3.7,z:-5.4}, stain:[{x:1.8,z:-2},{x:-2,z:1},{x:.7,z:5.2}],
-       walls:[{x:0,z:-.7,w:2.7,h:1.35},{x:-3.85,z:-5,w:2.1,h:1.1},{x:4.4,z:-3,w:1,h:3.3}]},
+       walls:[{x:0,z:-.7,w:2.7,h:1.35},{x:-3.85,z:-5,w:2.1,h:1.1},{x:4.75,z:-3,w:.88,h:3.3}]},
     4:{start:{x:0,z:4.6}, bounds:{x:5.7,z:7.7}, hiding:[{x:-3.1,z:-3.7},{x:3.75,z:-4.55}],
        walls:[{x:-3.35,z:-5.15,w:2.1,h:2.4},{x:4.65,z:-5.45,w:1.25,h:2.6},{x:0,z:-4.8,w:1.5,h:.85}]}
   };
@@ -56,7 +56,10 @@
     }
     return '';
   }
-  const api={maps,near,init,move,guardAt,seen,trigger,update};
+  function acceptsSpace(s, fromButton){
+    return !!s && s.phase==='mission' && (!fromButton || (s.act===4 && s.hidden));
+  }
+  const api={maps,near,init,move,guardAt,seen,trigger,update,acceptsSpace};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.MariangulaNightRules=api;
 })(typeof window==='object'?window:globalThis);
