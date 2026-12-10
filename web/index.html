@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#120b16">
+  <meta name="description" content="Mariangula: La Pesadilla — Acto I. La venta y la desobediencia. Una historia andina de atardecer, sucres y decisiones.">
+  <title>Mariangula · La Pesadilla — Acto I</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/overrides.css?v=7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23120b16'/%3E%3Cpath d='M14 50V18l18 20 18-20v32' fill='none' stroke='%23e7b06c' stroke-width='4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="scene-root" aria-hidden="true"></div>
+
+  <div class="mg-vignette" aria-hidden="true"></div>
+  <div class="mg-warm-wash" aria-hidden="true"></div>
+
+  <div class="mg-cine-bars" id="mg-cine-bars" aria-hidden="true"></div>
+  <div class="mg-cine-caption" id="mg-cine-caption" role="status" aria-live="polite">
+    <span class="spk" id="mg-cine-speaker"></span>
+    <span class="txt" id="mg-cine-text"></span>
+  </div>
+  <button class="mg-cine-skip" id="mg-cine-skip" type="button">Saltar escena</button>
+
+  <div class="mg-fade" id="mg-fade" aria-hidden="true"></div>
+
+  <div class="mg-topgame" id="mg-topgame" role="dialog" aria-modal="true" aria-label="Juego del trompo" aria-hidden="true">
+    <div class="panel">
+      <p class="kicker" id="mg-topgame-kicker">La plazoleta</p>
+      <h2 class="title" id="mg-topgame-title">El juego del trompo</h2>
+      <p class="hint" id="mg-topgame-hint">Toca la barra cuando la aguja cruce la zona dorada.</p>
+      <div class="meter" id="mg-topgame-meter" role="slider" aria-label="Fuerza del lanzamiento" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+        <div class="zone" aria-hidden="true"></div>
+        <div class="needle" id="mg-topgame-needle" aria-hidden="true"></div>
+      </div>
+      <p class="result" id="mg-topgame-result"></p>
+      <p class="round" id="mg-topgame-round">Ronda 1 de 2</p>
+    </div>
+  </div>
+
+  <div class="mg-boot" id="mg-boot">
+    <span>Mariangula</span>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;background:#0b080d;color:#f6e7cc;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.2rem;text-align:center;padding:2rem;z-index:9999">
+      Activa JavaScript para entrar al valle de Mariangula.
+    </div>
+  </noscript>
+
+  <script src="three.min.js"></script>
+  <script src="GLTFLoader.js"></script>
+  <script src="js/nature.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/voice_data.js?v=7"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js?v=7"></script>
+</body>
+</html>

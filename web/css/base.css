@@ -1,0 +1,302 @@
+/* ============================================================
+   MARIANGULA · base visual del juego (canvas, grano, cinemáticas)
+   ============================================================ */
+:root {
+  --mg-ink: #0b080d;
+  --mg-night: #17101b;
+  --mg-cream: #f6e7cc;
+  --mg-gold: #e7b06c;
+  --mg-terracotta: #b95f3e;
+  --mg-violet: #6b5270;
+  --mg-serif: 'Cormorant Garamond', 'Cormorant', 'Didot', Georgia, serif;
+  --mg-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mg-ink);
+  color: var(--mg-cream);
+  font-family: var(--mg-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#scene-root,
+#scene-root canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#scene-root canvas { outline: none; }
+
+/* --- capas de acabado cinematográfico --- */
+.mg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 62% at 50% 42%, rgba(0,0,0,0) 46%, rgba(7,4,9,0.34) 82%, rgba(4,2,6,0.66) 100%),
+    linear-gradient(to top, rgba(10,6,12,0.30) 0%, rgba(10,6,12,0) 20%);
+}
+
+.mg-grain {
+  position: fixed;
+  inset: -80px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  animation: mg-grain-shift 0.9s steps(3) infinite;
+}
+@keyframes mg-grain-shift {
+  0%   { transform: translate3d(0, 0, 0); }
+  33%  { transform: translate3d(-12px, 9px, 0); }
+  66%  { transform: translate3d(9px, -12px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.mg-warm-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 38% 42%, rgba(255, 204, 159, 0.045), transparent 55%),
+    linear-gradient(180deg, rgba(104, 112, 166, 0.075) 0%, rgba(160, 120, 130, 0.02) 38%, rgba(33, 20, 34, 0.14) 100%);
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-grain { animation: none; }
+}
+
+/* --- cinemáticas dentro del motor (subtítulos + bandas) --- */
+.mg-cine-bars {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.mg-cine-bars::before,
+.mg-cine-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(42px, 7vh, 96px);
+  background: #050407;
+}
+.mg-cine-bars::before { top: 0; }
+.mg-cine-bars::after { bottom: 0; }
+.mg-cine-bars.is-on { opacity: 1; }
+
+.mg-cine-caption {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(64px, 11vh, 140px);
+  z-index: 42;
+  transform: translate(-50%, 12px);
+  width: min(900px, 88vw);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+}
+.mg-cine-caption.is-on { opacity: 1; transform: translate(-50%, 0); }
+.mg-cine-caption .spk {
+  display: block;
+  font-family: var(--mg-sans);
+  font-size: clamp(0.62rem, 1.3vw, 0.78rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--mg-gold);
+  margin-bottom: 0.45rem;
+}
+.mg-cine-caption .txt {
+  font-family: var(--mg-serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.7vw, 1.72rem);
+  line-height: 1.35;
+  color: #fbf2e2;
+}
+.mg-cine-caption .txt::before { content: "«"; opacity: 0.55; }
+.mg-cine-caption .txt::after { content: "»"; opacity: 0.55; }
+
+.mg-cine-skip {
+  position: fixed;
+  right: clamp(15px, 2.4vw, 30px);
+  top: calc(env(safe-area-inset-top, 0px) + clamp(52px, 8vh, 108px));
+  z-index: 44;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 231, 204, 0.24);
+  background: rgba(10, 7, 11, 0.42);
+  backdrop-filter: blur(8px);
+  color: rgba(246, 231, 204, 0.82);
+  font-family: var(--mg-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, border-color 0.25s ease;
+}
+.mg-cine-skip.is-on { opacity: 1; pointer-events: auto; }
+.mg-cine-skip:hover { border-color: rgba(246, 231, 204, 0.6); }
+
+/* --- minijuego del trompo --- */
+.mg-topgame {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: clamp(38px, 8vh, 86px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.mg-topgame.is-on { opacity: 1; pointer-events: auto; }
+.mg-topgame .panel {
+  width: min(520px, 90vw);
+  padding: 1.05rem clamp(1rem, 3vw, 1.55rem) 1.2rem;
+  border-radius: 18px;
+  border: 1px solid rgba(231, 176, 108, 0.28);
+  background: linear-gradient(180deg, rgba(18, 12, 20, 0.86), rgba(12, 8, 15, 0.92));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+.mg-topgame .kicker {
+  font-size: 0.6rem;
+  letter-spacing: 0.30em;
+  text-transform: uppercase;
+  color: var(--mg-gold);
+  margin-bottom: 0.3rem;
+}
+.mg-topgame .title {
+  font-family: var(--mg-serif);
+  font-size: clamp(1.4rem, 3.4vw, 1.8rem);
+  margin: 0 0 0.15rem;
+  color: var(--mg-cream);
+}
+.mg-topgame .hint {
+  font-size: clamp(0.72rem, 1.9vw, 0.82rem);
+  color: rgba(246, 231, 204, 0.64);
+  margin: 0 0 0.85rem;
+}
+.mg-topgame .meter {
+  position: relative;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 231, 204, 0.18);
+  background: linear-gradient(90deg, #3a2a20, #241a22);
+  overflow: hidden;
+  cursor: pointer;
+}
+.mg-topgame .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 43%;
+  width: 14%;
+  background: linear-gradient(90deg, rgba(231,176,108,0.24), rgba(255,220,150,0.62), rgba(231,176,108,0.24));
+  box-shadow: 0 0 18px rgba(255, 205, 130, 0.5);
+}
+.mg-topgame .needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 3px;
+  background: #fff6e6;
+  box-shadow: 0 0 10px rgba(255, 238, 204, 0.9);
+}
+.mg-topgame .round {
+  margin-top: 0.65rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(246, 231, 204, 0.48);
+}
+.mg-topgame .result {
+  min-height: 1.4em;
+  margin-top: 0.3rem;
+  font-family: var(--mg-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--mg-gold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mg-topgame .meter { cursor: crosshair; }
+}
+
+/* --- transición de capítulo y ayuda --- */
+.mg-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: #050407;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.mg-fade.is-on { opacity: 1; pointer-events: auto; }
+
+.mg-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: radial-gradient(ellipse at 50% 40%, #211525 0%, #0a070c 70%);
+  color: var(--mg-cream);
+  font-family: var(--mg-serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+.mg-boot::after {
+  content: "";
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mg-gold), transparent);
+  animation: mg-boot-pulse 1.8s ease-in-out infinite;
+}
+@keyframes mg-boot-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+@media (max-width: 640px) {
+  .mg-cine-caption { bottom: clamp(58px, 12vh, 110px); width: 90vw; }
+  .mg-cine-skip { top: calc(env(safe-area-inset-top, 0px) + 48px); }
+}

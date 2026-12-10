@@ -1,0 +1,217 @@
+/**
+ * @file web/style.css
+ * @description Hojas de estilo y diseño visual para la versión Web de Mariangula.
+ *              Incluye overlay de orientación horizontal para móviles, HUD, controles táctiles y filtros de color.
+ * @module Web / Styles
+ * @dependencies []
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0a12;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  -webkit-user-select: none;
+}
+
+#canvas-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Overlay para exigir rotar la pantalla a Horizontal en teléfonos */
+#rotate-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(13, 10, 18, 0.98);
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+  padding: 24px;
+}
+
+@media (orientation: portrait) {
+  #rotate-overlay {
+    display: flex !important;
+  }
+}
+
+.phone-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  animation: rotatePhone 2.2s infinite ease-in-out;
+}
+
+@keyframes rotatePhone {
+  0%, 15% { transform: rotate(0deg); }
+  50%, 70% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+#rotate-overlay h2 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+  color: #f4be82;
+}
+
+#rotate-overlay p {
+  font-size: 0.9rem;
+  color: #ccc;
+  max-width: 320px;
+  line-height: 1.4;
+}
+
+.fullscreen-btn {
+  margin-top: 24px;
+  padding: 10px 24px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #e58e39, #a34812);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(229, 142, 57, 0.4);
+}
+
+/* HUD Superior */
+#hud {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  z-index: 10;
+  color: rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
+
+#hud h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+#hud p {
+  font-size: 0.78rem;
+  color: #f4be82;
+  margin-top: 2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+#btn-fs {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+#controls-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: rgba(18, 14, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 6px 16px;
+  border-radius: 9999px;
+  color: #eee;
+  font-size: 0.72rem;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Joystick táctil flotante */
+#joystick-base {
+  display: none;
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 50;
+  transform: translate(0, 0);
+}
+
+#joystick-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(244, 190, 130, 0.9);
+  box-shadow: 0 0 16px rgba(244, 190, 130, 0.6);
+  position: absolute;
+  top: 36px;
+  left: 36px;
+  pointer-events: none;
+}
+
+/* Zonas táctiles en pantalla horizontal */
+#touch-hint-left,
+#touch-hint-right {
+  position: absolute;
+  bottom: 18px;
+  z-index: 8;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+#touch-hint-left { left: 24px; }
+#touch-hint-right { right: 24px; }
+
+/* Filtro general cinematográfico de color grading (Sunset / Atardecer Andino) */
+#color-grading-pass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(circle at 60% 40%, rgba(255, 175, 90, 0.12) 0%, rgba(130, 70, 30, 0.08) 50%, rgba(15, 10, 25, 0.38) 100%);
+  mix-blend-mode: soft-light;
+}
+
+#vignette-pass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: inset 0 0 80px rgba(10, 5, 15, 0.55);
+}

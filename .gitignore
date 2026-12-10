@@ -1,0 +1,10 @@
+.env
+.env.*
+.playwright-mcp/
+*.key
+*.secret
+node_modules/
+__pycache__/
+*.pyc
+web/test_*.png
+web/perf_*.png

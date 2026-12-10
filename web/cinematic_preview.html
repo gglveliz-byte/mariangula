@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mariangula · Pistas de voz para cinemáticas</title>
+<style>
+  :root { color-scheme: dark; --bg:#120d12; --panel:#1c141b; --panel2:#241a22; --gold:#d9b36c; --gold2:#f0d9a8; --ink:#f5eee2; --muted:#b9aa9a; --line:rgba(217,179,108,.28); }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 18% 0%, rgba(120,62,74,.28), transparent 45%), radial-gradient(circle at 92% 18%, rgba(64,74,116,.22), transparent 42%), var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, -apple-system, sans-serif; line-height:1.5; }
+  .wrap { max-width: 920px; margin:0 auto; padding:36px 20px 64px; }
+  .kicker { color:var(--gold); letter-spacing:.28em; text-transform:uppercase; font-size:11px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:clamp(30px, 6vw, 52px); font-weight:400; margin:8px 0 8px; }
+  .lead { color:var(--muted); max-width:760px; margin:0 0 18px; }
+  .note { border:1px solid var(--line); background:rgba(28,20,27,.78); border-radius:14px; padding:14px 16px; color:var(--muted); font-size:14px; margin:0 0 28px; }
+  .note strong { color:var(--gold2); font-weight:600; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-weight:400; font-size:26px; margin:34px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .player { background:linear-gradient(135deg, var(--panel), var(--panel2)); border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 16px; }
+  audio { width:100%; height:38px; filter:sepia(.18) saturate(.85); }
+  .meta { display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-top:8px; }
+  .meta strong { color:var(--gold2); font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid rgba(217,179,108,.14); vertical-align:top; }
+  th { color:var(--gold); font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; }
+  td.time { color:var(--gold2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.who { color:var(--muted); white-space:nowrap; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:32px; }
+  .btn { display:inline-block; padding:11px 16px; border-radius:999px; border:1px solid var(--line); color:var(--gold2); text-decoration:none; font-size:14px; }
+  .btn:hover { background:rgba(217,179,108,.08); }
+  .footer { margin-top:30px; color:var(--muted); font-size:12px; }
+  @media (max-width:560px) { th:nth-child(3), td:nth-child(3) { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Mariangula · La Pesadilla · Acto I</div>
+  <h1>Pistas de voz para las cinemáticas</h1>
+  <p class="lead">Estas son las mezclas que van dentro de los videos. El WAV es para el editor; el MP3 es para escuchar acá.</p>
+  <div class="note">
+    <strong>Sin subtítulos:</strong> el video no lleva texto. La historia va en la imagen y en esta pista de voces.
+    Si me pasás el video sin audio, yo le monto la pista y lo dejo listo.
+  </div>
+
+  <h2>La plaza y los muchachos</h2>
+  <p class="sub">20,0 s en total · dos clips de 10 s. Entra cuando Mariangula llega a la plaza.</p>
+  <div class="player">
+    <audio controls preload="metadata" src="assets/audio/cinematics/acto1_plaza_voces.mp3?v=3"></audio>
+    <div class="meta">
+      <span><strong>Completa 20 s:</strong> acto1_plaza_voces.wav / .mp3</span>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Tiempo</th><th>Voz</th><th>Línea</th></tr></thead>
+    <tbody>
+      <tr><td class="time">0:02.0</td><td class="who">Niño · Liam</td><td>¡Mi trompo da más vueltas que el tuyo!</td></tr>
+      <tr><td class="time">0:05.2</td><td class="who">Niña · Laura</td><td>¡Mariangula! ¿Juegas? Un sucre por ronda.</td></tr>
+      <tr><td class="time">0:10.2</td><td class="who">Mariangula · Jessica</td><td>Solo un jueguito... alcanzo a comprar la tripa después.</td></tr>
+      <tr><td class="time">0:15.2</td><td class="who">Narración · Bill</td><td>El sol bajaba. Los sucres empezaban a pesar menos.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:Georgia,serif;font-weight:400;font-size:20px;margin:26px 0 4px;">Parte 1 · 0–10 s</h3>
+  <p class="sub">La Niña lanza el trompo, el Niño presume y la Niña invita a Mariangula.</p>
+  <div class="player">
+    <audio controls preload="metadata" src="assets/audio/cinematics/acto1_plaza_parte1_voces.mp3?v=2"></audio>
+    <div class="meta"><span><strong>WAV:</strong> acto1_plaza_parte1_voces.wav</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Tiempo</th><th>Voz</th><th>Línea</th></tr></thead>
+    <tbody>
+      <tr><td class="time">0:02.0</td><td class="who">Niño · Liam</td><td>¡Mi trompo da más vueltas que el tuyo!</td></tr>
+      <tr><td class="time">0:05.2</td><td class="who">Niña · Laura</td><td>¡Mariangula! ¿Juegas? Un sucre por ronda.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:Georgia,serif;font-weight:400;font-size:20px;margin:26px 0 4px;">Parte 2 · 10–20 s</h3>
+  <p class="sub">Mariangula lanza el trompo, el sol baja y Bill narra.</p>
+  <div class="player">
+    <audio controls preload="metadata" src="assets/audio/cinematics/acto1_plaza_parte2_voces.mp3?v=2"></audio>
+    <div class="meta"><span><strong>WAV:</strong> acto1_plaza_parte2_voces.wav</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Tiempo</th><th>Voz</th><th>Línea</th></tr></thead>
+    <tbody>
+      <tr><td class="time">0:00.2</td><td class="who">Mariangula · Jessica</td><td>Solo un jueguito... alcanzo a comprar la tripa después.</td></tr>
+      <tr><td class="time">0:05.2</td><td class="who">Narración · Bill</td><td>El sol bajaba. Los sucres empezaban a pesar menos.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Dulces, campanas y pánico</h2>
+  <p class="sub">33,4 s · entra después de comprar en el carrito de Doña Rosa.</p>
+  <div class="player">
+    <audio controls preload="metadata" src="assets/audio/cinematics/acto1_panico_voces.mp3?v=3"></audio>
+    <div class="meta">
+      <span><strong>WAV:</strong> assets/audio/cinematics/acto1_panico_voces.wav</span>
+      <span><strong>MP3:</strong> assets/audio/cinematics/acto1_panico_voces.mp3</span>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Tiempo</th><th>Voz</th><th>Línea</th></tr></thead>
+    <tbody>
+      <tr><td class="time">0:00.8</td><td class="who">Doña Rosa · Matilda</td><td>Dos sucres, mi niña. Panela y cayambre para endulzar la tarde.</td></tr>
+      <tr><td class="time">0:06.3</td><td class="who">Mariangula · Jessica</td><td>Gracias, doña Rosa.</td></tr>
+      <tr><td class="time">0:09.0</td><td class="who">Narración · Bill</td><td>El sol se hundió de golpe. La plaza se quedó sin sombra.</td></tr>
+      <tr><td class="time">0:14.4</td><td class="who">Narración · Bill</td><td>Las ocho campanadas cayeron como piedras sobre el empedrado.</td></tr>
+      <tr><td class="time">0:19.5</td><td class="who">Mariangula · Jessica</td><td>¿Mis sucres...? ¿Dónde están mis sucres?</td></tr>
+      <tr><td class="time">0:23.7</td><td class="who">Mariangula · Jessica</td><td>¡No, no, no! ¡Me lo gasté todo!</td></tr>
+      <tr><td class="time">0:27.3</td><td class="who">Mariangula · Jessica</td><td>¡Mi mamá me va a quemar las manos si llego sin la tripa! ¡Dios mío, ayúdame!</td></tr>
+    </tbody>
+  </table>
+
+  <div class="actions">
+    <a class="btn" href="index.html">Volver al juego</a>
+    <a class="btn" href="voice_preview.html">Escuchar voces individuales</a>
+  </div>
+  <p class="footer">Página local de revisión. El guion completo, los planos y los prompts de IA están en <code>docs/cinematicas_acto1.md</code>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+/* Ajustes de integración final (se cargan después de game.css). */
+
+@media (max-width: 640px) {
+  /* El HUD ocupa la franja superior; los avisos respiran debajo. */
+  #mg-toasts {
+    top: calc(env(safe-area-inset-top, 0px) + 142px) !important;
+    width: min(88vw, 560px);
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    align-items: center;
+  }
+
+  #mg-toasts .mg-toast,
+  #mg-toasts > * {
+    max-width: 100%;
+  }
+
+  #mg-hud .mg-hud__chapter {
+    margin-bottom: 6px;
+    font-size: 0.48rem;
+    letter-spacing: 0.24em;
+  }
+
+  #mg-hud .mg-hud__objective {
+    max-width: calc(100vw - 150px);
+  }
+
+  #mg-hud .mg-hud__hint {
+    line-height: 1.3;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  #mg-toasts {
+    top: calc(env(safe-area-inset-top, 0px) + 74px) !important;
+  }
+}
+
+/* El grano animado a pantalla completa cuesta GPU y puede verse como un parpadeo. */
+.mg-grain { display: none !important; }
+.mg-start.is-visible .mg-start__sun { animation: none !important; }
+
+/* En móvil, fuera desenfoques de fondo y grano animado: cuestan GPU y no se notan. */
+@media (hover: none), (max-width: 700px) {
+  .mg-grain { display: none !important; }
+  #mg-ui * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .mg-topgame .panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .mg-cinema__video { image-rendering: auto; }
+}
+
+/* Pantalla de Mariangula entre la primera cinemática y el juego. */
+.mg-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 115;
+  overflow: hidden;
+  background: #08060b;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 700ms ease;
+}
+.mg-splash.is-visible { opacity: 1; }
+.mg-splash.is-leaving {
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+.mg-splash__image {
+  position: absolute;
+  inset: -5%;
+  background-position: center 32%;
+  background-size: cover;
+  transform: scale(1.03);
+}
+.mg-splash__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 6, 11, 0.08) 0%, rgba(8, 6, 11, 0.02) 38%, rgba(8, 6, 11, 0.72) 78%, rgba(8, 6, 11, 0.95) 100%),
+    radial-gradient(ellipse at 50% 42%, transparent 28%, rgba(8, 6, 11, 0.32) 100%);
+}
+.mg-splash__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 28px)
+    calc(env(safe-area-inset-right, 0px) + 26px)
+    calc(env(safe-area-inset-bottom, 0px) + 42px)
+    calc(env(safe-area-inset-left, 0px) + 26px);
+  color: var(--mg-cream, #f6e7cc);
+}
+.mg-splash__kicker {
+  margin: 0 0 10px;
+  color: var(--mg-gold, #e7b06c);
+  font-family: var(--mg-sans, system-ui, sans-serif);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+.mg-splash__title {
+  margin: 0;
+  font-family: var(--mg-serif, Georgia, serif);
+  font-size: clamp(3rem, 11vw, 6.8rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.015em;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.45);
+}
+.mg-splash__subtitle {
+  margin: 8px 0 0;
+  color: var(--mg-gold, #e7b06c);
+  font-family: var(--mg-serif, Georgia, serif);
+  font-size: clamp(1.2rem, 3.6vw, 2.2rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+.mg-splash__note {
+  margin: 18px 0 0;
+  max-width: 30rem;
+  color: rgba(246, 231, 204, 0.66);
+  font-family: var(--mg-sans, system-ui, sans-serif);
+  font-size: clamp(0.55rem, 1.4vw, 0.7rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+@keyframes mg-splash-drift {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-splash__image { animation: none; }
+}
+@media (max-width: 700px) {
+  .mg-splash__image { background-position: center 26%; }
+  .mg-splash__content { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); }
+}
+
+/* El grano no debe competir con los subtítulos del cine. */
+.mg-cinema .mg-cinema__cues {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+}

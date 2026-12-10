@@ -1,0 +1,51 @@
+{
+  "cocina": {
+    "id": "acto1_cocina",
+    "title": "Acto I — La cocina",
+    "src": "assets/cinematics/acto1_cocina.mp4",
+    "poster": "assets/cinematics/poster_cocina.jpg",
+    "duration": 20.03,
+    "fps": 24,
+    "width": 1280,
+    "height": 720,
+    "audio": "AAC-LC stereo 48 kHz",
+    "stills": [
+      "assets/cinematics/stills/cocina_01.jpg",
+      "assets/cinematics/stills/cocina_02.jpg",
+      "assets/cinematics/stills/cocina_03.jpg",
+      "assets/cinematics/stills/cocina_04.jpg",
+      "assets/cinematics/stills/cocina_05.jpg",
+      "assets/cinematics/stills/cocina_06.jpg",
+      "assets/cinematics/stills/cocina_07.jpg",
+      "assets/cinematics/stills/cocina_08.jpg",
+      "assets/cinematics/stills/cocina_09.jpg",
+      "assets/cinematics/stills/cocina_10.jpg"
+    ],
+    "subtitles": [
+      {
+        "start": 5.4,
+        "end": 8,
+        "speaker": "Doña Carmen",
+        "text": "Mariangula, toma estos sucres."
+      },
+      {
+        "start": 8.2,
+        "end": 12.4,
+        "speaker": "Doña Carmen",
+        "text": "Corre a comprar dos libras de tripa mishqui fresca para la venta de mañana."
+      },
+      {
+        "start": 12.6,
+        "end": 16.6,
+        "speaker": "Doña Carmen",
+        "text": "¡No te quedes jugando con los muchachos de la calle ni te gastes un solo sucre!"
+      },
+      {
+        "start": 16.8,
+        "end": 19,
+        "speaker": "Doña Carmen",
+        "text": "Que con esto comemos toda la semana."
+      }
+    ]
+  }
+}
