@@ -609,6 +609,7 @@
     hideCompass();
     UI.fadeToBlack(260, function () {
       if (video) {
+        if (audio) { audio.stopMusic(); audio.stopAmbience(); }
         setSceneActive(false);
         UI.showCinematic({ src: video, skippable: true, onEnd: finishVideo });
       } else {
@@ -1302,7 +1303,7 @@
   }
 
   function handleContinueNext() {
-    UI.fadeToBlack(650, () => { window.location.href = 'noche.html'; });
+    UI.fadeToBlack(650, () => { window.location.href = 'noche.html?desde=acto1'; });
   }
 
   async function loadCinematicManifest() {

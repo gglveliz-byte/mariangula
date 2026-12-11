@@ -1,5 +1,5 @@
-﻿{
-  "plaza": "",
-  "panico": "",
-  "acto2": ""
+{
+  "plaza": "assets/cinematics/final/plaza.mp4",
+  "panico": "assets/cinematics/final/panico.mp4",
+  "acto2": "assets/cinematics/final/acto2.mp4"
 }

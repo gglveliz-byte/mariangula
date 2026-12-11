@@ -270,9 +270,20 @@
     $('overlay').hidden=true;$('hud').hidden=false;$('touch').hidden=false;$('feedback').textContent='';
     roomSound(act);hud();
   }
-  function nextAct(act){cinematic('act'+act,chapters[act],()=>start(act));}
+  function nextAct(act){
+    if ((act===2 || act===4) && validMedia(manifest.fin)) {
+      dialog(chapters[act],()=>start(act));
+      return;
+    }
+    cinematic('act'+act,chapters[act],()=>start(act));
+  }
   function end(){
-    cinematic('encuentro',payoff,()=>cinematic('fin',ending,()=>{save(2);location.href='index.html';}));
+    const leave=()=>{save(2);location.href='index.html';};
+    if(validMedia(manifest.fin)){
+      cinematic('fin',{...ending,title:'El último silencio',text:'La lámpara se apagó.',button:'Ver el desenlace'},()=>dialog(ending,leave));
+      return;
+    }
+    cinematic('encuentro',payoff,()=>cinematic('fin',ending,leave));
   }
   function react(result){
     if(!result)return;
@@ -358,7 +369,9 @@
     const el=$('continue');el.disabled=true;el.textContent='Cargando…';
     try{
       await Promise.all([load(),fetch('assets/cinematics/night-scenes.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(data=>{manifest=data||{};}).catch(()=>{})]);
-      wire();raf=requestAnimationFrame(animate);el.disabled=false;nextAct(checkpoint());
+      wire();raf=requestAnimationFrame(animate);el.disabled=false;
+      const cameFromActOne=new URLSearchParams(location.search).get('desde')==='acto1';
+      nextAct(cameFromActOne?2:checkpoint());
     }catch(e){$('sceneText').textContent='No se pudo cargar el personaje o iniciar WebGL. Recarga la página o prueba otro navegador.';el.disabled=false;el.textContent='Reintentar';el.onclick=()=>location.reload();}
   }
   run();
