@@ -2510,9 +2510,12 @@
     kidsGroup.position.set(-7.1, 0, 5.2);
     scene.add(kidsGroup);
     const cast = window.PlazaCast;
-    const boy = cast.actor('boy');
-    const girl = cast.actor('girl');
-    const rosa = cast.actor('rosa');
+    const sources = ['boy', 'girl', 'rosa'];
+    const [boy, girl, rosa] = await Promise.all(sources.map(id =>
+      window.ProductionCast
+        ? window.ProductionCast.load(id).catch(() => cast.actor(id))
+        : Promise.resolve(cast.actor(id))
+    ));
     boy.position.set(-.82, 0, -.38);
     girl.position.set(.75, 0, -.42);
     boy.rotation.y=.36;

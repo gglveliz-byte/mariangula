@@ -66,7 +66,7 @@ def mix(scene, directory):
   delay=int(at*1000)
   filters.append(f'[{i}:a]highpass=f=78,loudnorm=I=-17:TP=-2:LRA=8,aresample=48000,pan=stereo|c0=c0|c1=c0,adelay={delay}:all=1[v{i}]')
   mix_inputs.append(f'[v{i}]')
- filters.append(''.join(mix_inputs)+f'amix=inputs={len(mix_inputs)}:duration=first:normalize=0,alimiter=limit=0.85:latency=1,afade=t=out:st=9.92:d=0.08[master]')
+ filters.append(''.join(mix_inputs)+f'amix=inputs={len(mix_inputs)}:duration=first:normalize=0,alimiter=limit=0.83:level=false:latency=1,afade=t=out:st=9.92:d=0.08[master]')
  OUT.mkdir(parents=True,exist_ok=True)
  cmd+=['-filter_complex',';'.join(filters),'-map','0:v:0','-map','[master]','-t','10.0',
        '-c:v','libx264','-preset','slow','-crf','23','-pix_fmt','yuv420p',
