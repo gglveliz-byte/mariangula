@@ -152,3 +152,86 @@
 .mg-cinema .mg-cinema__cues {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
 }
+/* La distancia acompaña a la brújula sin tapar el objetivo. */
+#mg-compass .mg-compass__distance {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 38px;
+  padding: 3px 5px;
+  border: 1px solid #d9ac7370;
+  border-radius: 12px;
+  background: #100c16f0;
+  color: #f5d9aa;
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--mg-sans);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 640px) {
+  #mg-hud {
+    inset: calc(var(--mg-safe-top) + 10px) calc(var(--mg-safe-right) + 10px) auto calc(var(--mg-safe-left) + 10px);
+  }
+  #mg-hud .mg-hud__left { width: 100%; max-width: none; padding: 0; }
+  #mg-hud .mg-hud__chapter {
+    height: 38px;
+    margin: 0 155px 0 0;
+    display: flex;
+    align-items: center;
+    font-size: .62rem;
+    letter-spacing: .16em;
+  }
+  #mg-hud .mg-hud__right {
+    top: 3px;
+    right: 51px;
+    width: max-content;
+  }
+  #mg-hud .mg-hud__objective {
+    max-width: none;
+    padding: 8px 62px 9px 12px;
+    min-height: 76px;
+    border: 1px solid #d9ac736e;
+    border-left: 2px solid #d9ac73;
+    border-radius: 5px;
+    background: #100c16ee;
+  }
+  #mg-hud .mg-hud__objective::before { content: none; }
+  #mg-hud .mg-hud__kicker { font-size: .59rem; color: #f1c385; letter-spacing: .17em; }
+  #mg-hud .mg-hud__title { color: #fff5e6; font-size: clamp(.91rem, 3.7vw, 1.04rem); }
+  #mg-hud .mg-hud__hint { margin-top: 3px; font-size: .78rem; line-height: 1.35; opacity: 1; color: #eee2d2; }
+  #mg-hud .mg-hud__progress { width: 100%; margin-top: 4px; height: 3px; }
+  #mg-hud .mg-hud__stats .mg-chip { background: #100c16ec; min-height: 30px; }
+  #mg-hud #mg-compass { position: absolute; top: 43px; right: -42px; width: 39px; height: 39px; }
+  #mg-ui .mg-mute { top: calc(var(--mg-safe-top) + 8px); right: calc(var(--mg-safe-right) + 10px); width: 44px; height: 44px; }
+}
+
+@media (hover: none) and (pointer: coarse), (any-pointer: coarse) {
+  #mg-ui.mg-hud-on .mg-controls { display: block; }
+  #mg-controls::after {
+    content: '↔  Desliza para moverte';
+    position: absolute;
+    left: calc(var(--mg-safe-left) + 14px);
+    bottom: calc(var(--mg-safe-bottom) + clamp(20px, 4vh, 34px));
+    max-width: 42vw;
+    padding: 6px 9px;
+    border: 1px solid #d9ac735a;
+    border-radius: 6px;
+    background: #100c16dd;
+    color: #f4e0c6;
+    font-size: .68rem;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+  #mg-controls:has(#mg-joy-base[style*="display: block"])::after { visibility: hidden; }
+  #mg-ui .mg-prompt {
+    bottom: calc(var(--mg-safe-bottom) + clamp(16px, 4vh, 32px) + var(--mg-action-size) + var(--mg-camera-size) + 22px);
+  }
+  #mg-ui .mg-prompt__button { min-height: 44px; }
+  #mg-ui .mg-prompt__label { max-width: 68vw; white-space: normal; overflow: visible; }
+  #mg-ui .mg-ctl--action { background: #18111ddd; }
+  #mg-ui .mg-ctl__label { font-size: .64rem; }
+}

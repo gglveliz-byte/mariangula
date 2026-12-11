@@ -151,6 +151,7 @@
       '        <i class="mg-compass__south"></i>',
       '      </span>',
       '      <span class="mg-compass__north-label" aria-hidden="true">N</span>',
+      '      <span class="mg-compass__distance" id="mg-compass-distance" aria-hidden="true" hidden></span>',
       '    </div>',
       '  </div>',
       '</section>',
@@ -271,6 +272,7 @@
     E.clockValue = document.getElementById('mg-clock-value');
     E.compass = document.getElementById('mg-compass');
     E.compassNeedle = document.getElementById('mg-compass-needle');
+    E.compassDistance = document.getElementById('mg-compass-distance');
     E.controls = document.getElementById('mg-controls');
     E.joyBase = document.getElementById('mg-joy-base');
     E.joyThumb = document.getElementById('mg-joy-thumb');
@@ -792,7 +794,7 @@
     E.clockIcon.style.setProperty('--mg-clock-minute', minuteDegrees + 'deg');
   }
 
-  function setCompass(angleDeg, visible) {
+  function setCompass(angleDeg, visible, distanceMetres) {
     if (!ensureInit()) return;
     var angle = Number(angleDeg);
     if (!isFinite(angle)) angle = 0;
@@ -806,9 +808,14 @@
       'sur', 'suroeste', 'oeste', 'noroeste'
     ];
     var direction = directions[Math.round(angle / 45) % 8];
+    var hasDistance = typeof distanceMetres === 'number' && isFinite(distanceMetres) && distanceMetres >= 0;
+    var metres = hasDistance ? Math.round(distanceMetres) : 0;
+    E.compassDistance.hidden = !hasDistance;
+    E.compassDistance.textContent = hasDistance ? metres + ' m' : '';
     E.compass.setAttribute(
       'aria-label',
-      'Brújula: ' + Math.round(angle) + ' grados, ' + direction
+      'Brújula: ' + Math.round(angle) + ' grados, ' + direction +
+        (hasDistance ? '. Objetivo a ' + metres + ' metros' : '')
     );
 
     if (visible === true) {

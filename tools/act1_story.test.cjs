@@ -26,20 +26,20 @@ function game() {
   window.setup=(mocks)=>{
     ({ world, player, renderer, clock, camera, UI, audio }=mocks);
     state.phase='game'; mission.active=true;
-    return { beginKidsCutscene, startCandyCutscene, triggerActEnding, state,mission, updateCutscene, finishCutscene, cut:()=>cutscene };
+    return { beginKidsCutscene, startCandyCutscene, triggerActEnding, readyForPanic, updateMission, state,mission, updateCutscene, finishCutscene, cut:()=>cutscene };
   };})();`),ctx);
   const marks=[];
   const dummy={pos:new T.Vector3(),model:new T.Group(),
     teleport(x,z,yaw){this.pos.set(x,0,z);this.yaw=yaw},
-    setEnabled(v){this.enabled=v}};
+    setEnabled(v){this.enabled=v},getCameraYaw(){return 0}};
   const ui={fadeToBlack:(n,cb)=>cb(),showChapterEnd:o=>marks.push(o.buttonLabel)};
   const proxy=o=>new Proxy(o,{get:(t,k)=>t[k]||(()=>{})});
   const world=proxy({kidsCenter:new T.Vector3(-7.1,0,5.2),candyCenter:new T.Vector3(7.2,0,4.1),mood:0,
-    spots:{kids:{x:-7,z:5},exit:{x:-1,z:-36}},
+    spots:{kids:{x:-7,z:5},candy:{x:7.2,z:4.1,r:3.3},afterPurchase:{x:2.8,z:-2.6,r:1.85},exit:{x:-1,z:-36}},
     actorPoint:(n,y)=>new T.Vector3(n==='Doña Rosa'?7.9:-7,y,n==='Doña Rosa'?2.79:4.8),
     cemeteryGate:u=>marks.push(u), candyParcel:u=>marks.push(['parcel',u])});
   const g=w.setup({world,player:proxy(dummy),renderer:{domElement:{style:{}}},clock:{getDelta(){}},camera:new T.PerspectiveCamera(),UI:proxy(ui),audio:proxy({playVoice:url=>voices.push(url)})});
-  return {g,world,w,el,voices,marks,local,advance(s){time+=s*1000;g.updateCutscene(.016)}};
+  return {g,world,w,el,voices,marks,local,player:dummy,advance(s){time+=s*1000;g.updateCutscene(.016)}};
 }
 test('the plaza plays both children before returning to the trompo mission',()=>{
  const {g,world,el,voices,advance}=game();
@@ -50,20 +50,36 @@ test('the plaza plays both children before returning to the trompo mission',()=>
  advance(11); assert.equal(g.mission.stage,'top');
  assert.equal(g.state.busy,false); assert.equal(voices.length,3);
 });
-test('Rosa speaks, hands off sweets, then skip clears props and moves into the night',()=>{
- const {g,world,voices,advance,marks}=game();
- g.mission.stage='candy'; g.startCandyCutscene(); advance(1.1);
+test('the sale deducts two sucres and the scare waits for actual movement away from the cart',()=>{
+ const {g,world,player,voices,advance,marks}=game();
+ g.mission.stage='candy'; g.mission.coins=2;
+ player.pos.set(6,0,5.5);
+ g.startCandyCutscene(); advance(1.1);
  assert.equal(world.cineSpeaker,'Doña Rosa'); assert.match(voices[0],/rosa_dos_reales/);
  advance(4.9); assert.ok(marks.some(m=>Array.isArray(m)&&m[1]>0&&m[1]<1));
  g.finishCutscene(true);
- assert.equal(g.mission.stage,'exit'); assert.equal(g.mission.coins,0);
- assert.equal(world.kidsGone,true); assert.deepEqual(marks.at(-1),['parcel',-1]);
+ assert.equal(g.mission.stage,'walkHome'); assert.equal(g.mission.coins,0);
+ assert.equal(player.enabled,true); assert.deepEqual(marks.at(-1),['parcel',-1]);
+ g.updateMission();
+ assert.equal(g.mission.stage,'walkHome');
+ player.pos.set(4.8,0,1.5); g.updateMission();
+ assert.equal(g.mission.stage,'walkHome');
+ player.pos.set(2.8,0,-2.6); g.updateMission();
+ assert.equal(g.mission.stage,'cutscene-panic');
+ advance(1.3);
+ assert.match(voices.at(-1),/mariangula_gaste/);
+ advance(4);
+ assert.equal(g.mission.stage,'exit'); assert.equal(world.kidsGone,true);
+});
+test('standing on a marker near the original purchase position cannot skip the walk',()=>{
+ const {g}=game();
+ assert.equal(g.readyForPanic({x:3,z:3},{x:3,z:3,r:1.5},{x:2,z:2}),false);
 });
 test('cemetery gate opens before chapter handoff',()=>{
- const {g,marks,local,advance}=game();
+ const {g,marks,local,w,advance}=game();
  g.triggerActEnding(); assert.equal(marks[0],0);
  advance(10); assert.ok(marks.at(-1)>0 && marks.at(-1)<1);
- advance(5); assert.equal(marks.at(-1),'Continuar al Acto II'); assert.equal(local.get('mariangula.acto1.completed'),'1');
+ advance(5); assert.equal(w.location.href,'noche.html?desde=acto1'); assert.equal(local.get('mariangula.acto1.completed'),'1');
 });
 test('all supporting actors have articulated visible rigs distinct from Mariángula',()=>{
  const {w}=game();

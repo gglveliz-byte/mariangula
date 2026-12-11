@@ -2570,6 +2570,7 @@
     // posición de la interacción del trompo
     world.spots.kids = { x: -7.1, z: 5.2, r: 4.3, name: 'muchachos' };
     world.spots.candy = { x: 7.2, z: 4.1, r: 3.3, name: 'dulces' };
+    world.spots.afterPurchase = { x: 2.8, z: -2.6, r: 1.85, name: 'paso de la plaza' };
     world.spots.car = { x: 10.9, z: 7.2, r: 4.0, name: 'carro viejo' };
 
     // perro y gallinas
@@ -2950,9 +2951,13 @@
       if (instant) world.mood = world.targetMood;
     };
 
+    world.setMissionBeacon = function (target) {
+      world.beaconActive = !!target;
+      beacon.group.visible = !!target;
+      if (target) beacon.group.position.set(target.x, 0, target.z);
+    };
     world.setBeacon = function (on) {
-      world.beaconActive = !!on;
-      beacon.group.visible = !!on;
+      world.setMissionBeacon(on ? world.spots.exit : null);
     };
 
     world.spinTop = function (speed) {

@@ -1,5 +1,7 @@
 {
   "plaza": "assets/cinematics/final/plaza.mp4",
-  "panico": "assets/cinematics/final/panico.mp4",
-  "acto2": "assets/cinematics/final/acto2.mp4"
+  "acto2": "assets/cinematics/final/acto2.mp4",
+  "salida": "assets/cinematics/final/salida.mp4",
+  "compra": "assets/cinematics/final/compra.mp4",
+  "susto": "assets/cinematics/final/susto.mp4"
 }

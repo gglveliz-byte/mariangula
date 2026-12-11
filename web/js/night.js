@@ -33,7 +33,7 @@
       {d:2.05,from:[-2.3,1.5,-4.2],to:[-2.83,1.34,-4.72],look:[-3.30,.92,-5.15],line:'Solo quedaba tierra de San Diego.'}]}
   };
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile=matchMedia('(pointer: coarse)').matches;
+  const mobile=matchMedia('(pointer: coarse), (any-pointer: coarse)').matches;
   function save(act){try{localStorage.setItem('mariangula.night.checkpoint',String(act));}catch{}}
   function checkpoint(){try{const n=Number(localStorage.getItem('mariangula.night.checkpoint'));return n>=2&&n<=4?n:2;}catch{return 2;}}
   function playTone(hz,seconds,{volume=.13, type='sine',pan=0, end=hz*.72}={}){
@@ -258,7 +258,7 @@
     $('objective').textContent=s.act===2?(s.hasBundle?'Regresa por la reja':'Llega a la tumba de Don Manuel'):
       s.act===3?(!s.poured?'Lleva el bulto a la paila':'Limpia los rastros · '+s.clean.size+' de 3'):
       s.hidden?'No hagas ruido':'Escóndete y apaga la luz';
-    $('hint').textContent=s.act===2?'Evita la linterna. '+(mobile?'Toca Acción al llegar.':'E para interactuar.'):
+    $('hint').textContent=s.act===2?('MISIÓN '+(s.hasBundle?'2/2':'1/2')+' · Evita la linterna. ')+(mobile?'Toca Acción al llegar.':'E para interactuar.'):
       s.act===3?(mobile?'Acércate y toca Acción.':'Acércate y pulsa E.'):
       !s.hidden?(mobile?'Acción para esconderte · Luz para apagar.':'E para esconderte · F para apagar la luz.'):
       (mobile?'Cuando salga la señal, mantén «Aguantar aire».':'Cuando salga la señal, mantén Espacio.');
