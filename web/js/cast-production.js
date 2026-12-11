@@ -3,6 +3,8 @@
   'use strict';
   const role = {
     rosa: {file:'dona-rosa',height:1.58},
+    boy: {file:'plaza-tomas',height:1.28},
+    girl: {file:'plaza-luz',height:1.26},
   };
   function loadOne(id) {
     const spec=role[id];

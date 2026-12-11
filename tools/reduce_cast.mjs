@@ -1,0 +1,11 @@
+import {NodeIO} from '@gltf-transform/core';
+import {simplify} from '@gltf-transform/functions';
+import {MeshoptSimplifier} from 'meshoptimizer';
+const [src,out]=process.argv.slice(2);
+const io=new NodeIO();
+const doc=await io.read(src);
+await MeshoptSimplifier.ready;
+const before=doc.getRoot().listMeshes()[0].listPrimitives()[0].getIndices().getCount()/3;
+await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.min(1,17500/before),error:.025}));
+for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives()) console.log('faces',before,'->',p.getIndices().getCount()/3);
+await io.write(out,doc);
