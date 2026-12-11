@@ -484,7 +484,7 @@
       model.rotation.y = player.yaw;
 
       updateCamera(dt);
-      if (world && world.update) world.update(dt, elapsed, { camera });
+      if (world && world.update) world.update(dt, elapsed, { camera, playerPosition: player.enabled ? player.pos : null });
       return player;
     };
 

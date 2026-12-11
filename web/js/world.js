@@ -2526,6 +2526,23 @@
     rosa.rotation.y=-.27;
     scene.add(rosa);
     world.cast = { 'Niño': boy, 'Niña': girl, 'Doña Rosa': rosa };
+    const castStations = [boy,girl,rosa].map(actor => ({
+      actor, facing:actor.rotation.y, point:actor.getWorldPosition(new T.Vector3())
+    }));
+    let greetingAt = -Infinity;
+    let greetedNearCart = false;
+    const shortAngle = a => Math.atan2(Math.sin(a),Math.cos(a));
+    function reactToPlayer(station, position, dt) {
+      if (!position || !station.actor.visible) return;
+      const a = station.actor, q = station.point;
+      const dx = position.x-q.x, dz = position.z-q.z;
+      const distance = Math.hypot(dx,dz);
+      const focus = distance < 4.8 && distance > .42
+        ? clamp(shortAngle(Math.atan2(dx,dz)-station.facing),-1.18,1.18) : 0;
+      const turn = shortAngle(station.facing + focus - a.rotation.y);
+      a.rotation.y += turn * (1-Math.exp(-3.1*dt));
+      return distance;
+    }
     world.actorPoint = function (name, height) {
       return world.cast[name].getWorldPosition(new T.Vector3()).setY(height);
     };
@@ -2940,9 +2957,25 @@
         }
       }
       kidsGroup.visible = !world.kidsGone;
-      boy.userData.acting(elapsed, world.cineSpeaker==='Niño', world.kidsPlaying?'play':'idle', .14);
-      girl.userData.acting(elapsed+.6, world.cineSpeaker==='Niña', world.kidsPlaying?'play':'idle', -.2);
-      rosa.userData.acting(elapsed+.3, world.cineSpeaker==='Doña Rosa', world.rosaOffering?'offer':'idle', -.18);
+      const observer=ctx?.playerPosition;
+      if (!world.kidsGone && observer) {
+        reactToPlayer(castStations[0],observer,dt);
+        reactToPlayer(castStations[1],observer,dt);
+      }
+      const vendorDistance = reactToPlayer(castStations[2],observer,dt);
+      if (vendorDistance !== undefined && vendorDistance < 3.35 && !greetedNearCart) {
+        greetingAt=elapsed;
+        greetedNearCart=true;
+      } else if (vendorDistance > 4.25) {
+        greetedNearCart=false;
+      }
+      const vendorGesture = world.rosaOffering ||
+        (observer && greetedNearCart && elapsed-greetingAt<1.75);
+      if (!world.kidsGone) {
+        boy.userData.acting(elapsed, world.cineSpeaker==='Niño', world.kidsPlaying?'play':'idle', .14);
+        girl.userData.acting(elapsed+.6, world.cineSpeaker==='Niña', world.kidsPlaying?'play':'idle', -.2);
+      }
+      rosa.userData.acting(elapsed+.3, world.cineSpeaker==='Doña Rosa', vendorGesture?'offer':'idle', -.18);
 
     };
 
