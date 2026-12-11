@@ -364,8 +364,7 @@
       camDistSmooth += (camDist - camDistSmooth) * (1 - Math.exp(-8 * dt));
 
       // auto-encuadre suave detrás del personaje al avanzar (solo si no se orbita)
-      // Conserva la dirección del gesto hasta levantar el dedo.
-      if (player.isMoving && touchMoveId === null && elapsed - lastOrbitInput > 1.2) {
+      if (player.isMoving && elapsed - lastOrbitInput > 1.2) {
         const desired = player.yaw - Math.PI;
         camYaw = lerpAngle(camYaw, desired, Math.min(1, dt * 0.9));
       }
@@ -484,7 +483,7 @@
       model.rotation.y = player.yaw;
 
       updateCamera(dt);
-      if (world && world.update) world.update(dt, elapsed, { camera, playerPosition: player.enabled ? player.pos : null });
+      if (world && world.update) world.update(dt, elapsed, { camera });
       return player;
     };
 

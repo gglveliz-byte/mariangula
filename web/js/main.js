@@ -78,14 +78,13 @@
   let currentPrompt = null;
   let currentCaption = null;
   let lastCompassAngle = -999;
-  let lastCompassDistance = -1;
   let compassVisible = false;
   let lastTime = 0;
   let startShown = false;
   let savedProgress = false;
   let cineFill = null;
   // Rutas de los videos que produce el usuario. Se leen de cinematics.json.
-  let cinematicManifest = { salida: '', plaza: '', compra: '', susto: '', acto2: '' };
+  let cinematicManifest = { plaza: '', panico: '', acto2: '' };
   let pixelRatioCurrent = 0;
   let pixelRatioMax = 1;
   let pixelRatioMin = 0.7;
@@ -115,7 +114,6 @@
     coins: 4,
     topRounds: 0,
     topWins: 0,
-    departureOrigin: null,
     clock: '5:40 p. m.'
   };
 
@@ -327,17 +325,6 @@
       src: LOW_POWER ? 'assets/cinematics/acto1_cocina_mobile.mp4' : 'assets/cinematics/acto1_cocina.mp4',
       poster: 'assets/cinematics/poster_cocina.jpg',
       skippable: true,
-      onEnd: showMariangulaDeparture
-    });
-  }
-
-  function showMariangulaDeparture() {
-    const src = cinematicManifest.salida;
-    if (!src) { showMariangulaSplash(); return; }
-    UI.showCinematic({
-      src,
-      title: 'Escena 2 · Rumbo a la plaza',
-      skippable: true,
       onEnd: showMariangulaSplash
     });
   }
@@ -464,10 +451,6 @@
       title = 'Dulces de la tarde';
       hint = 'Compra en el carrito de Doña Rosa. Quedan 2 sucres.';
       progress = 0.68;
-    } else if (stage === 'walkHome') {
-      title = 'De vuelta a casa';
-      hint = 'Aléjate del carrito y camina hacia la luz junto al paso de la plaza.';
-      progress = 0.78;
     } else if (stage === 'exit') {
       title = 'Sin un solo sucre';
       hint = 'Corre al camino del cementerio, al sur de la plaza.';
@@ -475,9 +458,6 @@
     }
     UI.setObjective(title, hint);
     UI.setProgress(progress);
-    const marker = stage === 'toPlaza' ? world.trigger?.plaza :
-      world.spots[{top:'kids', candy:'candy', walkHome:'afterPurchase', exit:'exit'}[stage]];
-    world.setMissionBeacon(marker || null);
   }
 
   function setPrompt(id, label, handler) {
@@ -545,13 +525,6 @@
       } else {
         clearPrompt();
       }
-    } else if (mission.stage === 'walkHome') {
-      target = world.spots.afterPurchase;
-      clearPrompt();
-      if (readyForPanic(p, target, mission.departureOrigin)) {
-        beginPanicCutscene();
-        return;
-      }
     } else if (mission.stage === 'exit') {
       target = world.spots.exit;
       if (dist2D(p.x, p.z, world.spots.exit) <= 3.9) {
@@ -562,7 +535,7 @@
       clearPrompt();
     }
 
-    if (!currentPrompt && !['exit','walkHome'].includes(mission.stage) && dist2D(p.x, p.z, world.spots.car) <= world.spots.car.r) {
+    if (!currentPrompt && mission.stage !== 'exit' && dist2D(p.x, p.z, world.spots.car) <= world.spots.car.r) {
       setPrompt('car', 'Mirar el viejo carro', inspectCar);
     } else if (currentPrompt && currentPrompt.id === 'car' && mission.stage !== 'exit' && dist2D(p.x, p.z, world.spots.car) > world.spots.car.r + 0.6) {
       clearPrompt();
@@ -586,10 +559,8 @@
     while (rel < 0) rel += Math.PI * 2;
     while (rel >= Math.PI * 2) rel -= Math.PI * 2;
     const angle = rel * 180 / Math.PI;
-    const metres = Math.ceil(Math.hypot(dx, dz));
-    if (Math.abs(angle - lastCompassAngle) > 1.5 || metres !== lastCompassDistance || !compassVisible) {
-      lastCompassDistance = metres;
-      UI.setCompass(angle, true, Math.hypot(dx, dz));
+    if (Math.abs(angle - lastCompassAngle) > 1.5 || !compassVisible) {
+      UI.setCompass(angle, true);
       lastCompassAngle = angle;
       compassVisible = true;
     }
@@ -630,30 +601,31 @@
   // ---------------------------------------------------------------------------
   // Cinemática del juego: los muchachos y el trompo
   // ---------------------------------------------------------------------------
-  function runStoryScene(video, build, finishVideo) {
+  function beginKidsCutscene() {
+    if (state.busy) return;
     state.busy = true;
     player.setEnabled(false);
     clearPrompt();
     UI.hideHUD();
     hideCompass();
-    world.setMissionBeacon(null);
-    UI.fadeToBlack(260, function () {
-      if (video) {
-        if (audio) { audio.stopMusic(); audio.stopAmbience(); }
-        setSceneActive(false);
-        UI.showCinematic({ src: video, skippable: true, onEnd: finishVideo });
-      } else {
-        setSceneActive(true);
-        startCutscene(build());
-      }
-      UI.fadeFromBlack(410);
-    });
-  }
-
-  function beginKidsCutscene() {
-    if (state.busy) return;
     mission.stage = 'cutscene-kids';
-    runStoryScene(cinematicManifest.plaza, buildKidsCutscene, finishPlazaCinematic);
+    setSceneActive(false);
+
+    UI.fadeToBlack(240, function () {
+      const src = cinematicManifest.plaza;
+      if (src) {
+        UI.showCinematic({
+          src: src,
+          skippable: true,
+          onEnd: finishPlazaCinematic
+        });
+        UI.fadeFromBlack(300);
+      } else {
+        // Sin video todavía: el juego sigue con la acción, sin cinemática 3D.
+        console.warn('Cinemática de la plaza pendiente. Configurala en assets/cinematics/cinematics.json.');
+        finishPlazaCinematic();
+      }
+    });
   }
 
   function finishPlazaCinematic() {
@@ -668,7 +640,7 @@
     UI.setClock(mission.clock);
     world.setMood(Math.max(world.mood, 0.12));
     facePoint(world.spots.kids.x, world.spots.kids.z);
-    player.setCameraYaw(.58);
+    player.setCameraYaw(0.28);
     player.setCameraPitch(0.14);
     player.setCameraDistance(4.6);
     setStage('top');
@@ -682,44 +654,103 @@
     UI.fadeFromBlack(480);
   }
 
-  function v(x,y,z) { return new T.Vector3(x,y,z); }
-  function portrait(t0,t1,at,ox,oz) {
-    return makeShot(t0,t1,at.clone().add(v(ox,.16,oz)),at.clone().add(v(ox*.84,.09,oz*.84)),at,at);
-  }
-
   function buildKidsCutscene() {
-    const k=world.kidsCenter;
-    player.teleport(k.x+.78,k.z+2.05,Math.PI+.23);
-    const p=player.pos.clone();
-    world.castDirection('Niño',k.x,k.z+.9);
-    world.castDirection('Niña',p.x,p.z);
-    const boy=world.actorPoint('Niño',.96);
-    const girl=world.actorPoint('Niña',.94);
-    const top=v(k.x+.05,.18,k.z+.43);
-    const mar=v(p.x,1.29,p.z);
-    world.setKidsPlaying(true);
+    const pp = player.pos.clone();
+    const kids = world.kidsCenter;
+    const kidLook = new T.Vector3(kids.x, 0.75, kids.z);
+    const events = [
+      {
+        t: 0.2,
+        fn: function () {
+          world.setKidsPlaying(true);
+          world.spinTop(1.1);
+          if (audio) {
+            audio.sfx('kids_laugh', { volume: 0.36, pan: -0.25 });
+            audio.sfx('top_spin', { volume: 0.35 });
+          }
+        }
+      },
+      {
+        t: 4.4,
+        fn: function () {
+          if (audio) audio.sfx('kids_laugh', { volume: 0.3, pan: 0.1 });
+        }
+      },
+      {
+        t: 6.2,
+        fn: function () {
+          facePoint(kids.x, kids.z);
+        }
+      },
+      {
+        t: 13.2,
+        fn: function () {
+          UI.setClock('6:10 p. m.');
+          mission.clock = '6:10 p. m.';
+          world.setMood(0.12);
+          if (audio) audio.sfx('wind_gust', { volume: 0.25 });
+        }
+      }
+    ];
     return {
-      duration: 18.6,
-      events: [
-        { t:.22, fn: () => { world.spinTop(2.6); if(audio) audio.sfx('top_spin',{volume:.62}); } },
-        { t:3.8, fn: () => { if(audio) audio.sfx('kids_laugh',{volume:.32, pan:-.25}); } },
-        { t:8, fn: () => facePoint(girl.x,girl.z) },
-        { t:13.05, fn: () => { world.setMood(.12); if(audio) audio.sfx('wind_gust',{volume:.27}); } }
+      duration: 18.2,
+      events: events,
+      captions: [
+        {
+          t0: 1.0, t1: 4.0, speaker: 'Niño',
+          text: '¡Mi trompo da más vueltas que el tuyo!',
+          voice: voiceFile('nino_trompo_01')
+        },
+        {
+          t0: 4.3, t1: 8.0, speaker: 'Niña',
+          text: '¡Mariangula! ¿Juegas? Un sucre por ronda.',
+          voice: voiceFile('nina_juegas_01')
+        },
+        {
+          t0: 8.3, t1: 12.9, speaker: 'Mariangula',
+          text: 'Solo un jueguito... alcanzo a comprar la tripa después.',
+          voice: voiceFile('mariangula_jueguito_01')
+        },
+        {
+          t0: 13.2, t1: 18.0, speaker: 'Narración',
+          text: 'El sol bajaba. Los sucres empezaban a pesar menos.',
+          voice: voiceFile('narracion_sol_bajaba_01')
+        }
       ],
-      captions:[
-        {t0:.86,t1:3.82,speaker:'Niño',text:'¡Mi trompo da más vueltas que el tuyo!',voice:voiceFile('nino_trompo_01')},
-        {t0:4.15,t1:7.65,speaker:'Niña',text:'¡Mariangula! ¿Juegas? Un sucre por ronda.',voice:voiceFile('nina_juegas_01')},
-        {t0:8.04,t1:12.77,speaker:'Mariangula',text:'Solo un jueguito... alcanzo a comprar la tripa después.',voice:voiceFile('mariangula_jueguito_01')},
-        {t0:13.15,t1:17.85,speaker:'Narración',text:'El sol bajaba. Los sucres empezaban a pesar menos.',voice:voiceFile('narracion_sol_bajaba_01')}
+      shots: [
+        makeShot(0, 4.4,
+          new T.Vector3(-7.3, 2.45, 0.2), new T.Vector3(-7.7, 1.70, 2.0),
+          new T.Vector3(-7.1, 1.0, 5.4), new T.Vector3(-7.1, 0.85, 5.0)),
+        makeShot(4.4, 8.4,
+          new T.Vector3(-7.35, 0.88, 8.1), new T.Vector3(-7.25, 0.64, 6.7),
+          new T.Vector3(-7.15, 0.28, 4.8), new T.Vector3(-7.1, 0.22, 4.6)),
+        makeShot(8.4, 11.5,
+          new T.Vector3(-5.3, 1.62, 9.3), new T.Vector3(-4.7, 1.54, 9.8),
+          new T.Vector3(pp.x, 1.22, pp.z), new T.Vector3(pp.x, 1.16, pp.z)),
+        makeShot(11.5, 18.2,
+          new T.Vector3(1.4, 3.5, 16.6), new T.Vector3(0.2, 3.1, 14.9),
+          new T.Vector3(-3.6, 1.0, 5.3), new T.Vector3(-5.2, 0.9, 4.8))
       ],
-      shots:[
-        makeShot(0,.81,top.clone().add(v(1,.46,.9)),top.clone().add(v(.76,.34,.73)),top,top),
-        portrait(.81,4.04,boy,.5,1.15),
-        portrait(4.04,7.94,girl,-.47,1.28),
-        portrait(7.94,13.02,mar,-.87,-1.78),
-        makeShot(13.02,18.6,v(k.x-2.6,2.45,k.z+3.5),v(k.x-3.8,3.25,k.z+4.6),v(k.x,.8,k.z+.3),v(k.x+.4,1,k.z+.2))
-      ],
-      onEnd: finishPlazaCinematic
+      onEnd: function () {
+        world.setKidsPlaying(true);
+        mission.topRounds = 0;
+        mission.topWins = 0;
+        mission.clock = '6:10 p. m.';
+        UI.setClock(mission.clock);
+        world.setMood(Math.max(world.mood, 0.12));
+        facePoint(world.spots.kids.x, world.spots.kids.z);
+        player.setCameraYaw(0.28);
+        player.setCameraPitch(0.14);
+        player.setCameraDistance(4.6);
+        setStage('top');
+        UI.showHUD();
+        UI.setCoins(mission.coins);
+        if (audio) {
+          audio.startAmbience('plaza');
+          audio.startMusic('village');
+        }
+        UI.toast('Los muchachos te esperan junto a la fuente.', 'info');
+      }
     };
   }
 
@@ -909,114 +940,238 @@
   // ---------------------------------------------------------------------------
   // La tarde se vuelve noche: dulces, campanas y pánico
   // ---------------------------------------------------------------------------
-  function readyForPanic(p, marker, origin) {
-    return !!(marker && origin && dist2D(p.x, p.z, marker) <= marker.r &&
-      dist2D(p.x, p.z, origin) >= 5.1);
-  }
-
   function startCandyCutscene() {
-    if (state.busy || mission.stage !== 'candy' || mission.coins < 2) return;
+    if (state.busy || mission.stage !== 'candy') return;
+    state.busy = true;
+    player.setEnabled(false);
+    clearPrompt();
+    UI.hideHUD();
+    hideCompass();
     mission.stage = 'cutscene-candy';
-    runStoryScene(cinematicManifest.compra, buildCandyPurchase, finishPurchase);
+    facePoint(world.spots.candy.x, world.spots.candy.z);
+    setSceneActive(false);
+
+    UI.fadeToBlack(460, function () {
+      const src = cinematicManifest.panico;
+      if (src) {
+        UI.showCinematic({
+          src: src,
+          skippable: true,
+          onEnd: function () { finishPanicCinematic(true); }
+        });
+        UI.fadeFromBlack(300);
+      } else {
+        // Sin video todavía: el juego sigue con la acción, sin cinemática 3D.
+        console.warn('Cinemática del pánico pendiente. Configurala en assets/cinematics/cinematics.json.');
+        finishPanicCinematic(false);
+      }
+    });
   }
 
-  function finishPurchase() {
+  function finishPanicCinematic(hadVideo) {
     setSceneActive(true);
     state.busy = false;
     player.clearCameraOverride();
     player.setEnabled(true);
-    mission.coins -= 2;
-    mission.clock = '7:45 p. m.';
-    mission.departureOrigin = {x:player.pos.x,z:player.pos.z};
-    UI.showHUD();
-    UI.setCoins(mission.coins);
-    UI.setClock(mission.clock);
-    world.rosaOffering = false;
-    world.candyParcel(-1);
-    world.setMood(.42);
-    world.setKidsPlaying(false);
-    setStage('walkHome');
-    if (audio) {
-      audio.startAmbience('dusk');
-      audio.startMusic('village');
-    }
-    UI.fadeFromBlack(400);
-  }
-
-  function buildCandyPurchase() {
-    const cart = world.candyCenter;
-    player.teleport(cart.x - 1.05, cart.z + 1.38, 2.77);
-    const p = player.pos.clone();
-    const vendor = world.actorPoint('Doña Rosa', 1.4);
-    world.castDirection('Doña Rosa', p.x, p.z);
-    facePoint(vendor.x, vendor.z);
-    const reply = v(p.x,1.29,p.z);
-    return {
-      duration: 8.95,
-      events:[{t:5.64,fn:()=>{
-        world.rosaOffering = true;
-        if (audio) {
-          audio.sfx('coin_spend',{volume:.62});
-          audio.sfx('paper',{volume:.44});
-        }
-      }}],
-      captions:[
-        {t0:.57,t1:5.55,speaker:'Doña Rosa',text:'Dos sucres, mi niña. Panela y cayambre para endulzar la tarde.',voice:voiceFile('rosa_dos_reales_01')},
-        {t0:6.53,t1:8.86,speaker:'Mariangula',text:'Gracias, doña Rosa.',voice:voiceFile('mariangula_gracias_01')}
-      ],
-      shots:[
-        portrait(0,5.56,vendor,-.52,1.58),
-        makeShot(5.56,6.54,v(5.45,1.43,3.98),v(5.63,1.42,4.26),v(7.15,1.11,3.95),v(6.61,1.10,4.73)),
-        portrait(6.54,8.95,reply,.66,-1.40)
-      ],
-      onFrame: t=>world.candyParcel((t-5.65)/.84),
-      onEnd: finishPurchase
-    };
-  }
-
-  function beginPanicCutscene() {
-    if (state.busy || mission.stage !== 'walkHome') return;
-    mission.stage = 'cutscene-panic';
+    mission.coins = 0;
     mission.clock = '8:00 p. m.';
-    world.setMood(.96);
-    world.kidsGone = true;
-    world.stopTops();
-    runStoryScene(cinematicManifest.susto, buildPanicAwayFromCart, finishPanicCinematic);
-  }
-
-  function buildPanicAwayFromCart() {
-    const p=player.pos;
-    const face=v(p.x,1.28,p.z);
-    const yaw=player.yaw;
-    const dx=Math.sin(yaw), dz=Math.cos(yaw);
-    const near=v(p.x+dx*1.64+dz*.66,1.41,p.z+dz*1.64-dx*.66);
-    const end=near.clone().lerp(face,.17);
-    return {
-      duration:4.5,
-      events:[{t:.14,fn:()=>{
-        if(audio){audio.stopMusic(); audio.sfx('bell_8pm',{volume:.72});}
-      }}],
-      captions:[{t0:1.15,t1:4.34,speaker:'Mariangula',text:'¡No, no, no! ¡Me lo gasté todo!',voice:voiceFile('mariangula_gaste_01')}],
-      shots:[makeShot(0,4.5,near,end,face,face)],
-      onEnd: finishPanicCinematic
-    };
-  }
-
-  function finishPanicCinematic() {
-    setSceneActive(true);
-    state.busy=false;
-    player.clearCameraOverride();
-    player.setEnabled(true);
     UI.showHUD();
+    UI.setCoins(0);
     UI.setClock('8:00 p. m.');
-    world.setMood(1,false);
+    world.setMood(1, false);
+    world.setBeacon(true);
     world.setKidsPlaying(false);
-    world.kidsGone=true;
     world.stopTops();
     setStage('exit');
-    if(audio){audio.startAmbience('panic');audio.startMusic('tension');}
-    localStorageSet('mariangula.acto1.panic','1');
-    UI.fadeFromBlack(460);
+    if (audio) {
+      // Si el video ya trae la campana, no la duplicamos.
+      if (!hadVideo) audio.sfx('bell_8pm', { volume: 0.9 });
+      audio.startAmbience('panic');
+      audio.startMusic('tension');
+    }
+    localStorageSet('mariangula.acto1.panic', '1');
+    UI.toast('El camino al cementerio está al sur, más allá de la plaza.', 'warning');
+    UI.fadeFromBlack(480);
+  }
+
+  function buildCandyPanicCutscene() {
+    const pp = player.pos.clone();
+    const yaw = player.yaw;
+    const fwd = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const right = new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const cart = world.candyCenter;
+    const stage = new T.Vector3(4.0, 0, 2.0);
+
+    function aroundPlayer(front, side, height) {
+      return new T.Vector3(
+        pp.x + fwd.x * front + right.x * side,
+        height,
+        pp.z + fwd.z * front + right.z * side
+      );
+    }
+
+    const events = [
+      {
+        t: 0.35,
+        fn: function () {
+          mission.coins = 0;
+          UI.setCoins(0);
+          mission.clock = '7:45 p. m.';
+          UI.setClock(mission.clock);
+          world.setMood(0.35);
+          if (audio) {
+            audio.sfx('coin_spend', { volume: 0.7 });
+            audio.sfx('paper', { volume: 0.45 });
+          }
+        }
+      },
+      {
+        t: 8.9,
+        fn: function () {
+          mission.clock = '7:55 p. m.';
+          UI.setClock(mission.clock);
+          world.setMood(0.62);
+          if (audio) audio.sfx('wind_gust', { volume: 0.6 });
+          UI.flashVignette('#6f778f', 0.28);
+        }
+      },
+      {
+        t: 9.6,
+        fn: function () {
+          // El sol cae mientras la narración lo describe.
+          world.setMood(1);
+          UI.flashVignette('#2c3148', 0.45);
+        }
+      },
+      {
+        t: 14.3,
+        fn: function () {
+          // La cámara corta a un rincón limpio de la plaza, lejos del carro y el letrero.
+          player.teleport(stage.x, stage.z, 0);
+          player.setCameraYaw(0);
+        }
+      },
+      {
+        t: 14.4,
+        fn: function () {
+          mission.clock = '8:00 p. m.';
+          UI.setClock(mission.clock);
+          world.setMood(1);
+          if (audio) {
+            audio.sfx('bell_8pm', { volume: 0.9 });
+          }
+          UI.flashVignette('#2c3148', 0.45);
+        }
+      },
+      {
+        t: 14.8,
+        fn: function () {
+          if (audio) {
+            audio.startAmbience('panic');
+            audio.startMusic('tension');
+            audio.sfx('heartbeat', { volume: 0.5 });
+          }
+        }
+      },
+      {
+        t: 23.4,
+        fn: function () {
+          if (audio) audio.sfx('gasp', { volume: 0.55 });
+          UI.flashVignette('#6e2d28', 0.35);
+        }
+      },
+      {
+        t: 32.4,
+        fn: function () {
+          world.setKidsPlaying(false);
+          world.stopTops();
+          if (audio) audio.sfx('wind_gust', { volume: 0.7 });
+        }
+      }
+    ];
+
+    return {
+      duration: 33.4,
+      shake: { t0: 14.6, t1: 33.0, amp: 0.018 },
+      events: events,
+      captions: [
+        {
+          t0: 0.8, t1: 6.1, speaker: 'Doña Rosa',
+          text: 'Dos sucres, mi niña. Panela y cayambre para endulzar la tarde.',
+          voice: voiceFile('rosa_dos_reales_01')
+        },
+        {
+          t0: 6.3, t1: 8.8, speaker: 'Mariangula',
+          text: 'Gracias, doña Rosa.',
+          voice: voiceFile('mariangula_gracias_01')
+        },
+        {
+          t0: 9.0, t1: 14.0, speaker: 'Narración',
+          text: 'El sol se hundió de golpe. La plaza se quedó sin sombra.',
+          voice: voiceFile('narracion_sol_hundio_01')
+        },
+        {
+          t0: 14.4, t1: 19.1, speaker: 'Narración',
+          text: 'Las ocho campanadas cayeron como piedras sobre el empedrado.',
+          voice: voiceFile('narracion_campanadas_01')
+        },
+        {
+          t0: 19.5, t1: 23.3, speaker: 'Mariangula',
+          text: '¿Mis sucres...? ¿Dónde están mis sucres?',
+          voice: voiceFile('mariangula_monedas_01')
+        },
+        {
+          t0: 23.7, t1: 26.9, speaker: 'Mariangula',
+          text: '¡No, no, no! ¡Me lo gasté todo!',
+          voice: voiceFile('mariangula_gaste_01')
+        },
+        {
+          t0: 27.3, t1: 32.9, speaker: 'Mariangula',
+          text: '¡Mi mamá me va a quemar las manos si llego sin la tripa! ¡Dios mío, ayúdame!',
+          voice: voiceFile('mariangula_mama_01')
+        }
+      ],
+      shots: [
+        makeShot(0, 6.2,
+          new T.Vector3(cart.x - 2.6, 1.56, cart.z + 2.1), new T.Vector3(cart.x - 1.7, 1.42, cart.z + 1.0),
+          new T.Vector3(cart.x, 1.05, cart.z), new T.Vector3(cart.x, 1.18, cart.z + 0.15)),
+        makeShot(6.2, 9.0,
+          new T.Vector3(3.2, 1.55, 5.2), new T.Vector3(4.0, 1.46, 5.6),
+          new T.Vector3(7.6, 1.12, 5.0), new T.Vector3(7.8, 1.08, 5.1)),
+        makeShot(9.0, 14.4,
+          new T.Vector3(-1.5, 4.9, -11.5), new T.Vector3(-2.8, 4.3, -8.2),
+          new T.Vector3(0.8, 1.3, 7.0), new T.Vector3(0.4, 1.1, 10.0)),
+        makeShot(14.4, 19.5,
+          new T.Vector3(stage.x + 0.35, 1.44, stage.z + 2.0), new T.Vector3(stage.x + 0.26, 1.4, stage.z + 1.75),
+          new T.Vector3(stage.x, 1.36, stage.z), new T.Vector3(stage.x, 1.33, stage.z)),
+        makeShot(19.5, 27.3,
+          new T.Vector3(stage.x + 1.4, 1.4, stage.z + 1.4), new T.Vector3(stage.x + 1.18, 1.35, stage.z + 1.18),
+          new T.Vector3(stage.x, 1.32, stage.z), new T.Vector3(stage.x, 1.29, stage.z)),
+        makeShot(27.3, 33.4,
+          new T.Vector3(2.5, 3.9, 12.0), new T.Vector3(1.0, 3.2, 10.0),
+          new T.Vector3(-2.0, 0.9, -4.0), new T.Vector3(-1.2, 0.75, -8.5))
+      ],
+      onEnd: function () {
+        const bellPlayed = mission.clock === '8:00 p. m.';
+        mission.coins = 0;
+        mission.clock = '8:00 p. m.';
+        UI.showHUD();
+        UI.setCoins(0);
+        UI.setClock('8:00 p. m.');
+        world.setMood(1, false);
+        world.setBeacon(true);
+        world.setKidsPlaying(false);
+        world.stopTops();
+        setStage('exit');
+        if (audio) {
+          if (!bellPlayed) audio.sfx('bell_8pm', { volume: 0.9 });
+          audio.startAmbience('panic');
+          audio.startMusic('tension');
+        }
+        localStorageSet('mariangula.acto1.panic', '1');
+        UI.toast('El camino al cementerio está al sur, más allá de la plaza.', 'warning');
+      }
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -1037,7 +1192,8 @@
 
   function preloadStoryVoices() {
     if (!audio || typeof audio.preloadVoices !== 'function') return;
-    const urls = Object.keys(VOICE_LINES).map(function (id) {
+    // En el juego solo suena la voz del carro; las cinemáticas llevan su audio en el video.
+    const urls = ['mariangula_car_01', 'mariangula_car_02'].map(function (id) {
       return VOICE_LINES[id] && VOICE_LINES[id].file;
     }).filter(Boolean);
     if (!urls.length) return;
@@ -1068,7 +1224,7 @@
     captionEl.classList.remove('is-on');
     barsEl.classList.add('is-on');
     skipBtn.classList.add('is-on');
-    if (cineFill) cineFill.intensity = 0.29;
+    if (cineFill) cineFill.intensity = 0.82;
     skipBtn.textContent = 'Saltar escena';
     if (def.duration) {
       const first = def.shots && def.shots[0];
@@ -1141,18 +1297,12 @@
     if (cap !== cutscene.caption) {
       cutscene.caption = cap;
       if (cap) {
-        captionSpeaker.textContent = cap.speaker;
-        captionText.textContent = cap.text;
-        captionEl.classList.add('is-on');
-        world.cineSpeaker = cap.speaker;
+        // Solo se usa como pista de voz; no se muestra texto en pantalla.
         playCutsceneVoice(cap);
       } else {
-        captionEl.classList.remove('is-on');
-        world.cineSpeaker = '';
         stopCutsceneVoice();
       }
     }
-    if (def.onFrame) def.onFrame(t);
 
     if (t >= def.duration) finishCutscene(false);
   }
@@ -1162,7 +1312,6 @@
     const def = cutscene.def;
     cutscene.finishing = true;
     cutscene.finished = true;
-    world.cineSpeaker = '';
     stopCutsceneVoice();
     barsEl.classList.remove('is-on');
     skipBtn.classList.remove('is-on');
@@ -1188,54 +1337,81 @@
   function triggerActEnding() {
     if (state.ending || state.busy) return;
     state.ending = true;
+    state.busy = true;
+    player.setEnabled(false);
+    clearPrompt();
+    UI.hideHUD();
+    hideCompass();
     world.setBeacon(false);
     world.stopTops();
-    if (audio) audio.stopMusic();
-    runStoryScene(cinematicManifest.acto2, buildCemeteryArrival, finishCemeteryArrival);
-  }
-
-  function buildCemeteryArrival() {
-    player.teleport(-.95,-43.9,Math.PI);
-    const mar=v(-.95,1.31,-43.9);
-    const gate=v(-.4,1.6,-46);
-    world.cemeteryGate(0);
-    if(audio) audio.sfx('wind_gust',{volume:.43});
-    return {
-      duration:13.4,
-      shots:[
-        makeShot(0,4.1,v(1.9,1.0,-39.8),v(.68,1.55,-42.4),gate,v(-.62,1.29,-45.8)),
-        portrait(4.1,7.25,mar,-1.83,-.87),
-        makeShot(7.25,13.4,v(-.93,1.32,-43.2),v(-.69,1.56,-45.26),gate,v(-.36,1.26,-50.9))
-      ],
-      events:[
-        {t:1.1,fn:()=>{ if(audio) audio.sfx('footstep_dirt',{volume:.53,pan:-.16}); }},
-        {t:3.95,fn:()=>{ if(audio) audio.sfx('footstep_stone',{volume:.52,pan:.58}); }},
-        {t:6.1,fn:()=>{ if(audio) audio.sfx('heartbeat',{volume:.48}); }},
-        {t:7.55,fn:()=>{ if(audio) audio.sfx('door_creak',{volume:.72,pan:-.22}); }},
-        {t:11.6,fn:()=>{ if(audio) audio.sfx('footstep_stone',{volume:.48,pan:.52}); }}
-      ],
-      captions:[
-        {t0:4.15,t1:6.66,speaker:'San Diego',text:'Los pasos del otro lado se detuvieron.'},
-        {t0:10.48,t1:12.67,speaker:'San Diego',text:'La reja se abrió sola.'}
-      ],
-      onFrame(t) {
-        const u=Math.max(0,Math.min(1,(t-7.55)/4.55));
-        world.cemeteryGate(u*u*(3-2*u));
-      },
-      onEnd:finishCemeteryArrival
-    };
-  }
-
-  function finishCemeteryArrival() {
+    if (audio) {
+      audio.sfx('wind_gust', { volume: 0.7 });
+      audio.stopMusic();
+    }
     saveProgress();
-    UI.hideHUD();
-    player.setEnabled(false);
-    if (audio) { audio.stopMusic(); audio.stopAmbience(); }
-    handleContinueNext();
+    UI.fadeToBlack(1300, function () {
+      window.setTimeout(async function () {
+        const next = await findNextCinematic();
+        if (next) {
+          playNextChapter(next);
+        } else {
+          showActEnd();
+        }
+      }, 350);
+    });
   }
 
-  function handleContinueNext() {
-    UI.fadeToBlack(650, () => { window.location.href = 'noche.html?desde=acto1'; });
+  function showActEnd() {
+    setSceneActive(false);
+    if (audio) {
+      audio.startAmbience('dusk');
+      audio.startMusic('ending');
+      audio.sfx('chapter_end', { volume: 0.8 });
+    }
+    UI.showChapterEnd({
+      kicker: 'ACTO I · FIN',
+      title: 'La venta y la desobediencia',
+      quote: '«La noche apenas comienza. Al otro lado del camino, el Cementerio de San Diego espera.»',
+      buttonLabel: 'Continuar al Acto II',
+      onContinue: handleContinueNext,
+      onRestart: function () { window.location.reload(); }
+    });
+    UI.fadeFromBlack(1000);
+  }
+
+  async function handleContinueNext() {
+    const next = await findNextCinematic();
+    if (next) {
+      playNextChapter(next);
+      return;
+    }
+    UI.toast('La cinemática del Acto II se desbloqueará cuando esté en el proyecto.', 'info');
+    window.setTimeout(showComingSoon, 700);
+  }
+
+  function showComingSoon() {
+    setSceneActive(false);
+    UI.showChapterEnd({
+      kicker: 'PRÓXIMAMENTE',
+      title: 'Acto II · La profanación de San Diego',
+      quote: 'Mariangula corre hacia el cementerio con las manos vacías. La noche está abierta.',
+      buttonLabel: 'Volver a jugar el Acto I',
+      onContinue: function () { window.location.reload(); },
+      onRestart: null
+    });
+    UI.fadeFromBlack(600);
+  }
+
+  function playNextChapter(src) {
+    setSceneActive(false);
+    // La pantalla de cine debe quedar por encima del fundido a negro del cierre.
+    UI.fadeFromBlack(500);
+    UI.showCinematic({
+      src: src,
+      title: 'Acto II · La profanación de San Diego',
+      skippable: true,
+      onEnd: showComingSoon
+    });
   }
 
   async function loadCinematicManifest() {
@@ -1244,14 +1420,18 @@
       if (!res.ok) return;
       const data = await res.json();
       if (!data || typeof data !== 'object') return;
-      const path = key => typeof data[key] === 'string' ? data[key].trim() : '';
       cinematicManifest = {
-        salida:path('salida'), plaza:path('plaza'), compra:path('compra'),
-        susto:path('susto'), acto2:path('acto2')
+        plaza: typeof data.plaza === 'string' ? data.plaza.trim() : '',
+        panico: typeof data.panico === 'string' ? data.panico.trim() : '',
+        acto2: typeof data.acto2 === 'string' ? data.acto2.trim() : ''
       };
     } catch (error) {
       // Si falta el manifiesto, el juego sigue sin cinemáticas.
     }
+  }
+
+  async function findNextCinematic() {
+    return cinematicManifest.acto2 || null;
   }
 
   function saveProgress() {
@@ -1446,7 +1626,7 @@
     get renderer() { return renderer; },
     get scene() { return scene; },
     get camera() { return camera; },
-    continueToActTwo: handleContinueNext
+    playNextChapter: playNextChapter
   };
 
   boot();

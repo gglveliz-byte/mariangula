@@ -2509,64 +2509,20 @@
     const kidsGroup = new T.Group();
     kidsGroup.position.set(-7.1, 0, 5.2);
     scene.add(kidsGroup);
-    const cast = window.PlazaCast;
-    const sources = ['boy', 'girl', 'rosa'];
-    const [boy, girl, rosa] = await Promise.all(sources.map(id =>
-      window.ProductionCast
-        ? window.ProductionCast.load(id).catch(() => cast.actor(id))
-        : Promise.resolve(cast.actor(id))
-    ));
-    boy.position.set(-.82, 0, -.38);
-    girl.position.set(.75, 0, -.42);
-    boy.rotation.y=.36;
-    girl.rotation.y=-.35;
-    kidsGroup.add(boy, girl);
-    world.kids.push(boy, girl);
-    rosa.position.set(7.9, 0, 2.79);
-    rosa.rotation.y=-.27;
-    scene.add(rosa);
-    world.cast = { 'Niño': boy, 'Niña': girl, 'Doña Rosa': rosa };
-    const castStations = [boy,girl,rosa].map(actor => ({
-      actor, facing:actor.rotation.y, point:actor.getWorldPosition(new T.Vector3())
-    }));
-    let greetingAt = -Infinity;
-    let greetedNearCart = false;
-    const shortAngle = a => Math.atan2(Math.sin(a),Math.cos(a));
-    function reactToPlayer(station, position, dt) {
-      if (!position || !station.actor.visible) return;
-      const a = station.actor, q = station.point;
-      const dx = position.x-q.x, dz = position.z-q.z;
-      const distance = Math.hypot(dx,dz);
-      const focus = distance < 4.8 && distance > .42
-        ? clamp(shortAngle(Math.atan2(dx,dz)-station.facing),-1.18,1.18) : 0;
-      const turn = shortAngle(station.facing + focus - a.rotation.y);
-      a.rotation.y += turn * (1-Math.exp(-3.1*dt));
-      return distance;
+    const kidVariants = [0, 1, 2];
+    const kidPositions = [[0, 0, 0.8, 2.4], [1.2, 0, -0.2, -0.7], [-1.0, 0, -0.4, 1.1]];
+    for (let i = 0; i < 3; i++) {
+      let kid = null;
+      if (P && P.createKid) {
+        try { kid = P.createKid({ variant: kidVariants[i], pose: 'play' }); } catch (e) { kid = null; }
+      }
+      if (!kid) kid = fallbackKid(kidVariants[i]);
+      const kp = kidPositions[i];
+      kid.position.set(kp[0], 0, kp[2]);
+      kid.rotation.y = kp[3];
+      kidsGroup.add(kid);
+      world.kids.push(kid);
     }
-    world.actorPoint = function (name, height) {
-      return world.cast[name].getWorldPosition(new T.Vector3()).setY(height);
-    };
-    world.castDirection = function (name, x, z) {
-      const actor=world.cast[name], at=world.actorPoint(name,0);
-      actor.rotation.y=Math.atan2(x-at.x,z-at.z);
-    };
-    world.cineSpeaker = '';
-    world.rosaOffering = false;
-    const parcel = new T.Mesh(
-      new T.DodecahedronGeometry(.122, 0),
-      new T.MeshStandardMaterial({color:0xc9a578, roughness:.94})
-    );
-    parcel.scale.set(1.18,.84,.81);
-    parcel.visible=false;
-    parcel.userData.noMerge=true;
-    scene.add(parcel);
-    world.candyParcel = function (u) {
-      parcel.visible=u>=0 && u<1;
-      if (!parcel.visible) return;
-      parcel.position.set(7.53-1.13*u,.998+.27*Math.sin(Math.PI*u),3.60+1.52*u);
-      parcel.rotation.set(.12,u*.72,-u*.29);
-    };
-    world.kidsGone = false;
     const topColors = [0xc65b41, 0xd5a13e, 0x7b8f57];
     for (let i = 0; i < 3; i++) {
       let top = null;
@@ -2587,7 +2543,6 @@
     // posición de la interacción del trompo
     world.spots.kids = { x: -7.1, z: 5.2, r: 4.3, name: 'muchachos' };
     world.spots.candy = { x: 7.2, z: 4.1, r: 3.3, name: 'dulces' };
-    world.spots.afterPurchase = { x: 2.8, z: -2.6, r: 1.85, name: 'paso de la plaza' };
     world.spots.car = { x: 10.9, z: 7.2, r: 4.0, name: 'carro viejo' };
 
     // perro y gallinas
@@ -2749,68 +2704,8 @@
     const farCrossH = new T.Mesh(new T.BoxGeometry(1.2, 0.18, 0.18), cMat);
     farCrossH.position.set(0, 4.7, 0);
     cemeteryGroup.add(farCrossV, farCrossH);
-    // Dos hojas de hierro: el encuadre de llegada usa la misma entrada que el juego.
-    const steel = new T.MeshStandardMaterial({ color: 0x252a2e, roughness: .72, metalness: .34 });
-    const bars = new T.BoxGeometry(.055, 2.85, .058);
-    const rails = new T.BoxGeometry(1.79, .079, .085);
-    const gates = [-1,1].map((side) => {
-      const hinge = new T.Group();
-      hinge.position.x = side*1.79;
-      for (let i=0;i<8;i++) {
-        const bar = new T.Mesh(bars, steel);
-        bar.position.set(-side*(.095+i*.231),1.41,0);
-        hinge.add(bar);
-      }
-      for (const y of [.51,1.49,2.58]) {
-        const rail = new T.Mesh(rails, steel);
-        rail.position.set(-side*.88,y,0);
-        hinge.add(rail);
-      }
-      cemeteryGroup.add(hinge);
-      return hinge;
-    });
-    // Al abrirse la reja se revela el campo santo, no el terreno vacío.
-    const court = new T.Group();
-    const plinth = new T.BoxGeometry(.96,.19,1.62);
-    const longCross = new T.BoxGeometry(.12,1.14,.14);
-    const shortCross = new T.BoxGeometry(.57,.12,.14);
-    const stoneWall = new T.BoxGeometry(1.13,.39,.47);
-    function cemeteryStone(geo,x,y,z) {
-      const item = new T.Mesh(geo,cMat);
-      item.position.set(x,y,z);
-      court.add(item);
-    }
-    for (const [x,z] of [[-2.72,-3.8],[2.35,-5.1],[-2.14,-7.65],[2.82,-8.8]]) {
-      cemeteryStone(plinth,x,.13,z);
-      cemeteryStone(longCross,x,.65,z-.68);
-      cemeteryStone(shortCross,x,.94,z-.68);
-    }
-    for (const side of [-1,1]) {
-      for(let i=0;i<6;i++) {
-        const block = new T.Mesh(stoneWall,cMat);
-        block.rotation.y=Math.PI/2;
-        block.position.set(side*4.5,.29,-3.1-i*1.03);
-        court.add(block);
-      }
-    }
-    const wick = new T.Mesh(new T.SphereGeometry(.034,8,6),
-      new T.MeshBasicMaterial({color:0xffcc87}));
-    wick.position.set(1.95,.285,-4.78);
-    const graveLight = new T.PointLight(0xffa558,.48,2.3);
-    graveLight.position.copy(wick.position);
-    court.add(wick,graveLight);
-    cemeteryGroup.add(court);
-    const gateLight = new T.PointLight(0xffa259, 1.8, 6.3);
-    gateLight.position.set(-2.08,2.36,.72);
-    cemeteryGroup.add(gateLight);
-    world.cemeteryGate = function (openness) {
-      gates[0].rotation.y=openness*1.17;
-      gates[1].rotation.y=-openness*.74;
-    };
-    cemeteryGroup.position.set(-0.4, -0.05, -46);
+    cemeteryGroup.position.set(-0.4, -0.2, -56);
     cemeteryGroup.rotation.y = 0.05;
-    cemeteryGroup.userData.noMerge = true;
-    cemeteryGroup.traverse((o) => { o.userData.noMerge = true; });
     scene.add(cemeteryGroup);
     for (const x of [-7, -5.1, 4.8, 7.2]) {
       addTree('pino', x, -53 - Math.random() * 4, 0.9 + Math.random() * 0.25, 120 + x);
@@ -2956,27 +2851,12 @@
           }
         }
       }
-      kidsGroup.visible = !world.kidsGone;
-      const observer=ctx?.playerPosition;
-      if (!world.kidsGone && observer) {
-        reactToPlayer(castStations[0],observer,dt);
-        reactToPlayer(castStations[1],observer,dt);
+      if (world.kidsPlaying) {
+        for (let i = 0; i < world.kids.length; i++) {
+          const k = world.kids[i];
+          if (k) k.position.y = Math.abs(Math.sin(elapsed * 5 + i * 1.7)) * 0.035;
+        }
       }
-      const vendorDistance = reactToPlayer(castStations[2],observer,dt);
-      if (vendorDistance !== undefined && vendorDistance < 3.35 && !greetedNearCart) {
-        greetingAt=elapsed;
-        greetedNearCart=true;
-      } else if (vendorDistance > 4.25) {
-        greetedNearCart=false;
-      }
-      const vendorGesture = world.rosaOffering ||
-        (observer && greetedNearCart && elapsed-greetingAt<1.75);
-      if (!world.kidsGone) {
-        boy.userData.acting(elapsed, world.cineSpeaker==='Niño', world.kidsPlaying?'play':'idle', .14);
-        girl.userData.acting(elapsed+.6, world.cineSpeaker==='Niña', world.kidsPlaying?'play':'idle', -.2);
-      }
-      rosa.userData.acting(elapsed+.3, world.cineSpeaker==='Doña Rosa', vendorGesture?'offer':'idle', -.18);
-
     };
 
     world.setMood = function (value, instant) {
@@ -2984,13 +2864,9 @@
       if (instant) world.mood = world.targetMood;
     };
 
-    world.setMissionBeacon = function (target) {
-      world.beaconActive = !!target;
-      beacon.group.visible = !!target;
-      if (target) beacon.group.position.set(target.x, 0, target.z);
-    };
     world.setBeacon = function (on) {
-      world.setMissionBeacon(on ? world.spots.exit : null);
+      world.beaconActive = !!on;
+      beacon.group.visible = !!on;
     };
 
     world.spinTop = function (speed) {
